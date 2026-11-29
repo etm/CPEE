@@ -128,7 +128,7 @@ function do_main_work(svgid) { //{{{
           'Content-ID': 'dslx',
           'CPEE-Event-Source': myid
         },
-        data: desc.get_description(),
+        data: dslx_with_change(save['dslx'], desc.get_description()),
         error: report_model_failure
       });
       format_instance_pos();

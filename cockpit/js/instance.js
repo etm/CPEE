@@ -772,7 +772,7 @@ function adaptor_init(url,theme,dslx) { //{{{
             'Content-ID': 'dslx',
             'CPEE-Event-Source': myid
           },
-          data: g,
+          data: dslx_with_change(save['dslx'], g),
           error: report_model_failure
         });
         manifestation.events.click(svgid);
