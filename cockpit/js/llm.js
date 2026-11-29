@@ -606,7 +606,7 @@ function create(prompt,llms,generation,mode) {
   // system would automatically adjust the brightness—either increasing or
   // reducing it as needed—and turn the lights off completely at night.
 
-  let input = prompt[0].innerText.replace(/ /g,' ');
+  let input = prompt.get_text();
   if (input.trim() === '') { return; }
   prompt.empty();
   ui.input(llms,input);
