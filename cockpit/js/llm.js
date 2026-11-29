@@ -606,7 +606,7 @@ function create(prompt,llms,generation,mode) {
   // system would automatically adjust the brightness—either increasing or
   // reducing it as needed—and turn the lights off completely at night.
 
-  let input = prompt.text();
+  let input = prompt[0].innerText.replace(/ /g,' ');
   if (input.trim() === '') { return; }
   prompt.empty();
   ui.input(llms,input);
@@ -855,10 +855,34 @@ $(document).ready(async function() { //{{{
     let files = document.getElementById('loadtxt').files;
     load_file_content(files);
   });
+  $(document).on('paste','#prompt',function(e){
+    e.preventDefault();
+    let cd = e.originalEvent.clipboardData;
+    if (cd) {
+      document.execCommand('insertText', false, cd.getData('text/plain'));
+    }
+  });
   $(document).on('drop','#prompt',function(e){
     e.preventDefault();
     e.stopPropagation();
-    load_file_content(e.originalEvent.dataTransfer.files);
+    let dt = e.originalEvent.dataTransfer;
+    if (dt.files && dt.files.length > 0) {
+      load_file_content(dt.files);
+    } else {
+      let content = dt.getData('text/plain');
+      if (content) {
+        let sel = window.getSelection();
+        if (sel.rangeCount == 0 || !this.contains(sel.anchorNode)) {
+          this.focus();
+          let range = document.createRange();
+          range.selectNodeContents(this);
+          range.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        document.execCommand('insertText', false, content);
+      }
+    }
   });
 
   document.addEventListener('documents:loaded', function (e) {
