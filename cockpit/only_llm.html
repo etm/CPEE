@@ -202,7 +202,7 @@
         <ui-behind                                                 ><a style='display:none' target='_blank' id='current-index'>E</a><a style='display:none' target='_blank' id='current-track'>T</a><a style='display:none' target='_blank' id='current-graph'>G</a></ui-behind>
       </ui-tabbar>
       <ui-content>
-        <ui-area data-belongs-to-tab="details" id='graphcolumn' oncontextmenu='return false'>
+        <ui-area data-belongs-to-tab="details" id='promptcolumn'>
           <div id='prompt_container' class="stand_alone">
             <div id='prompt' contenteditable="true" title="CTRL-ENTER or press '➤' to submit ..." placeholder="Please enter your modelling instructions here..."></div>
           </div>
@@ -242,7 +242,7 @@
           </div>
         </ui-area>
         <ui-resizehandle data-belongs-to-tab="details" title="drag to resize"></ui-resizehandle>
-        <ui-area data-belongs-to-tab="details" id="detailcolumn">
+        <ui-area data-belongs-to-tab="details" id="graphcolumn" oncontextmenu='return false'>
           <div id='graphgrid'>
             <div class="resource-label" style="display: none"></div>
             <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:x="http://www.w3.org/1999/xlink" id='graphcanvas' class='graphcolumn' width='1' height='1'></svg>

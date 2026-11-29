@@ -165,10 +165,6 @@ span.vote {
   color: #73d216;
 }
 
-#details {
-  height: 100%;
-  overflow: auto;
-}
 #modelling {
   height: 100%;
   overflow: auto;
@@ -189,10 +185,16 @@ span.vote {
   overflow: hidden;
 }
 #detailcolumn {
-  padding-left: 0.5em;
+  padding-left: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row-reverse;
   overflow: hidden;
+}
+#detailcolumn > ui-content {
+  overflow-y: auto;
+}
+#areanodedetails {
+  padding-left: 0.5em;
 }
 
 #dat_log tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
@@ -203,6 +205,11 @@ span.vote {
   border-bottom: 0.5em solid white;
   border-right: 0.5em solid white;
   width: inherit;
+}
+#dat_details:empty::before {
+  content: 'Select a modelling element to show details.';
+  display: block;
+  padding-top: 0.5em;
 }
 
 #disclaimer {

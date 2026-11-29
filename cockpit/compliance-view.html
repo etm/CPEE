@@ -275,9 +275,16 @@
         </ui-area>
         <ui-resizehandle data-belongs-to-tab="details" title="drag to resize"></ui-resizehandle>
         <ui-area data-belongs-to-tab="details" id="detailcolumn">
-          <ui-part id='details'>
-            <div id="dat_details" class='x-ui-layout'></div>
-          </ui-part>
+          <ui-tabbar>
+            <ui-before                                                         ></ui-before>
+            <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
+            <ui-behind                                                         ></ui-behind>
+          </ui-tabbar>
+          <ui-content>
+            <ui-area data-belongs-to-tab="nodedetails" id="areanodedetails">
+              <div id="dat_details" class='x-ui-layout'></div>
+            </ui-area>
+          </ui-content>
         </ui-area>
         <ui-area data-belongs-to-tab="log" id="arealog" class="inactive"> <!--{{{-->
           <div>Persistent Log: <a style='display:none' target='_blank' id='current-log'></a> [<a style='display:none' target='_blank' id='xml-log'>X</a>,<a style='display:none' target='_blank' id='shifted-log'>S</a>]</div>
