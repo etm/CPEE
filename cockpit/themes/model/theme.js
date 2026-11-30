@@ -65,9 +65,7 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
           menu['Delete'].push({
             'label': 'Remove Marked Elements',
             'function_call': function(){
-              $(nodes).each(function(key,str) {
-                nodes[key] = $X(str);
-              });
+              nodes = nodes.map(str => $X(str));
               let svgids = [];
               $(nodes).each(function(key,node){
                 svgids.push($(node).attr('svg-id'));

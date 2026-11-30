@@ -4,8 +4,8 @@
       <element name='id' rngui:label='Identifier'>
         <data type="string" rngui:label="value"/>
       </element>
-      <element name='validity_predicate' rngui:label='Validity Predicate (event, state, trace)'>
-        <data type="string" rngui:label="value"/>
+      <element name='validity_predicate' rngui:label='Validity Predicate'>
+        <text rngui:label="event, state, trace"/>
       </element>
     </element>
   </zeroOrMore>

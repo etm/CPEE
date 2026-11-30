@@ -96,10 +96,7 @@ function WFAdaptorManifestationBase(adaptor) {
 
     if (typeof(nodes) != "string") { return; }
 
-    nodes = JSON.parse(nodes);
-    $(nodes).each(function(key,str) {
-      nodes[key] = $X(str);
-    });
+    nodes = JSON.parse(nodes).map(str => $X(str));
 
     var check1 = [];
     var check2 = [];
@@ -237,9 +234,7 @@ function WFAdaptorManifestationBase(adaptor) {
         menu['Delete'].push({
           'label': 'Remove Marked Elements',
           'function_call': function(){
-            $(nodes).each(function(key,str) {
-              nodes[key] = $X(str);
-            });
+            nodes = nodes.map(str => $X(str));
             let svgids = [];
             $(nodes).each(function(key,node){
               svgids.push($(node).attr('svg-id'));
