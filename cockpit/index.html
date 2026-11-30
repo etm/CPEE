@@ -50,6 +50,7 @@
     <script type="text/javascript" src="js/parameters.js"></script>
     <script type="text/javascript" src="/js_libs/wfadaptor_extended_columns.js"></script>
     <script type="text/javascript" src="js/modifiers.js"></script>
+    <script type="text/javascript" src="js/history.js"></script>
     <script type="text/javascript" src="themes/base.js"></script>
     <link rel="stylesheet" href="css/ui.css" type="text/css"/>
     <link rel="stylesheet" href="/js_libs/wfadaptor_extended_columns-label.css" type="text/css"/>
@@ -273,11 +274,18 @@
           <ui-tabbar>
             <ui-before                                                         ></ui-before>
             <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
+            <ui-tab class="inactive" data-tab="history"     id="tabhistory"    >History</ui-tab>
             <ui-behind                                                         ></ui-behind>
           </ui-tabbar>
           <ui-content>
             <ui-area data-belongs-to-tab="nodedetails" id="areanodedetails">
               <div id="dat_details" class='x-ui-layout'></div>
+              <div class="details_text">Select a modelling element to show details.</div>
+            </ui-area>
+            <ui-area data-belongs-to-tab="history" id="areahistory" class="inactive">
+              <table id="dat_history" class="x-ui-layout unavailable"></table>
+              <div id="history_empty" class="history_text">No history yet.</div>
+              <div id="history_unavailable" class="history_text">No history service available.</div>
             </ui-area>
           </ui-content>
         </ui-area>

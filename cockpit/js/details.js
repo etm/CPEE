@@ -2,6 +2,12 @@ var details_updated = new Event("details:updated", {"bubbles":true, "cancelable"
 var details_timer;
 
 $(document).ready(function() {
+  document.addEventListener('click',function(e){
+    if (e.button != 0 || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+    if ($('#tabnodedetails').length > 0 && $(e.target).closest('#graphgrid [element-id]').length > 0) {
+      uidash_activate_tab('#tabnodedetails');
+    }
+  },true);
   $(document).on('input','#dat_details input, #dat_details textarea, #dat_details [contenteditable]',function(e){
     clearTimeout(details_timer);
     let details = save['details'];
@@ -109,7 +115,7 @@ function do_main_work(svgid) { //{{{
 
     var newnode = vtarget.parents('g.element[element-id]');
     var newtype = newnode.attr('element-type') + '_' + newnode.attr('element-endpoint');
-    var g = graphrealization.get_description();
+    var g = dslx_with_change(save['dslx'], graphrealization.get_description());
     save['graph'] = $X(g);
     save['graph'].removeAttr('svg-id');
     save['graph'].removeAttr('svg-type');
@@ -128,7 +134,7 @@ function do_main_work(svgid) { //{{{
           'Content-ID': 'dslx',
           'CPEE-Event-Source': myid
         },
-        data: dslx_with_change(save['dslx'], desc.get_description()),
+        data: g,
         error: report_model_failure
       });
       format_instance_pos();

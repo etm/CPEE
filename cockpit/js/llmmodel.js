@@ -14,13 +14,6 @@ function llmmodel_focus_end(el) { //{{{
 } //}}}
 
 $(document).ready(function() { //{{{
-  document.addEventListener('click',function(e){
-    if (e.button != 0 || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
-    if ($(e.target).closest('#graphgrid [element-id]').length > 0) {
-      uidash_activate_tab('#tabnodedetails');
-    }
-  },true);
-
   document.addEventListener('keydown',function(e){
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) { return; }
     if (e.key.length != 1) { return; }

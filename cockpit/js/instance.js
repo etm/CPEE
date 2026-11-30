@@ -687,6 +687,7 @@ function monitor_instance_values(type,vals,first=false) {// {{{
           if ($('body').attr('current-save')) {
             $('body').attr('current-save-dir',$(" > attributes > design_dir",res).text());
           }
+          if (typeof history_init === 'function') { history_init(); }
           if ($('body').attr('current-logs')) {
             var uuid = $(" > attributes > uuid",res).text();
             $("#current-log").show();
@@ -757,7 +758,7 @@ function adaptor_init(url,theme,dslx) { //{{{
       graphrealization.set_label_container($('#graphgrid'));
       graphrealization.set_description($(dslx), true);
       graphrealization.notify = function(svgid) {
-        var g = graphrealization.get_description();
+        var g = dslx_with_change(save['dslx'], graphrealization.get_description());
         save['graph'] = $X(g);
         save['graph'].removeAttr('svg-id');
         save['graph'].removeAttr('svg-type');
@@ -772,7 +773,7 @@ function adaptor_init(url,theme,dslx) { //{{{
             'Content-ID': 'dslx',
             'CPEE-Event-Source': myid
           },
-          data: dslx_with_change(save['dslx'], g),
+          data: g,
           error: report_model_failure
         });
         manifestation.events.click(svgid);

@@ -193,24 +193,27 @@ span.vote {
 #detailcolumn > ui-content {
   overflow-y: auto;
 }
-#areanodedetails {
+#areanodedetails, #areahistory {
   padding-left: 0.5em;
 }
 
 #dat_log tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
+#dat_history tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
+#dat_history td.fixed { padding-right: 1em; }
 
-#dat_details {
+#dat_details, #dat_history {
   border: 0 none;
   border-top: 0.5em solid white;
   border-bottom: 0.5em solid white;
   border-right: 0.5em solid white;
   width: inherit;
 }
-#dat_details:empty::before {
-  content: 'Select a modelling element to show details.';
-  display: block;
-  padding-top: 0.5em;
-}
+#dat_details:empty, #dat_history:empty { display: none; }
+div.details_text, div.history_text { padding-top: 1em; }
+#dat_details:not(:empty) ~ div.details_text { display: none; }
+#dat_history:not(:empty) ~ div.history_text { display: none; }
+#dat_history.unavailable ~ #history_empty { display: none; }
+#dat_history:not(.unavailable) ~ #history_unavailable { display: none; }
 
 #disclaimer {
   padding: 1em;
