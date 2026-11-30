@@ -78,7 +78,32 @@ function mp_conformance_editor(name, item) { //{{{
   });
 } //}}}
 
+function mp_conformance_new_buttons() { //{{{
+  let buttons = $('#detailcolumn ui-content ui-area > button');
+
+  buttons.click(function() {
+    let area = $(this).parent();
+    area.find('> div button.relaxngui_control').click();
+    let inp = area.find('> div input');
+    let cur = $(inp[inp.length-2]);
+    if (cur.is('[readonly]')) { cur = $(inp[inp.length-1]); }
+    cur.focus();
+    area.find('> div').animate({ scrollTop: area.find('> div > div').height() }, "slow");
+  });
+
+  let reference = $('#areadataelements > button')[0];
+  if (!reference) {
+    return;
+  }
+  let sync = function() {
+    buttons.prop('disabled', reference.disabled);
+  };
+  new MutationObserver(sync).observe(reference, { attributes: true, attributeFilter: ['disabled'] });
+  sync();
+} //}}}
+
 $(document).ready(function() { //{{{
   mp_conformance_editor('intervals', 'interval');
   mp_conformance_editor('rules', 'rule');
+  mp_conformance_new_buttons();
 }); //}}}

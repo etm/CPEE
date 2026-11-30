@@ -59,6 +59,7 @@
     <style></style>
 
     <script type="text/javascript" src="js/mp-conformance.js"></script>
+    <link rel="stylesheet" href="css/mp-conformance.css" type="text/css"/>
 
   </head>
 
@@ -232,10 +233,8 @@
         <ui-tab class=""         data-tab="dataelements" id="tabdataelements"> Data Objects         </ui-tab>
         <ui-tab class="inactive" data-tab="endpoints"    id="tabendpoints"   > Endpoints            </ui-tab>
         <ui-tab class="inactive" data-tab="attributes"   id="tabattributes"  > Attributes           </ui-tab>
-        <ui-tab class="inactive" data-tab="intervals"    id="tabintervals"   > Validity Intervals   </ui-tab>
         <!--ui-tab class="inactive" data-tab="aggregations" id="tabaggregations"> Window Aggregations  </ui-tab-->
-        <ui-tab class="inactive" data-tab="rules"        id="tabrules"       > Rules                </ui-tab>
-        <ui-behind                                                           ></ui-behind>
+        <ui-behind                                                          ></ui-behind>
       </ui-tabbar>
       <ui-content>
         <ui-area data-belongs-to-tab="dataelements" id="areadataelements">
@@ -250,18 +249,10 @@
           <button title='add entry'><span>New</span></button>
           <div id="dat_attributes"></div>
         </ui-area>
-        <ui-area data-belongs-to-tab="intervals" id="areaintervals" class="inactive">
-          <button title='add entry'><span>New</span></button>
-          <div id="dat_intervals"></div>
-        </ui-area>
         <!--ui-area data-belongs-to-tab="aggregations" id="areaaggregations" class="inactive">
           <button title='add entry'><span>New</span></button>
           <div id="dat_aggregations"></div>
         </ui-area-->
-        <ui-area data-belongs-to-tab="rules" id="arearules" class="inactive">
-          <button title='add entry'><span>New</span></button>
-          <div id="dat_rules"></div>
-        </ui-area>
       </ui-content>
     </ui-tabbed>
 
@@ -289,12 +280,22 @@
           <ui-tabbar>
             <ui-before                                                         ></ui-before>
             <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
+            <ui-tab class="inactive" data-tab="intervals"   id="tabintervals"  >Validity Intervals</ui-tab>
+            <ui-tab class="inactive" data-tab="rules"       id="tabrules"      >Rules</ui-tab>
             <ui-behind                                                         ></ui-behind>
           </ui-tabbar>
           <ui-content>
             <ui-area data-belongs-to-tab="nodedetails" id="areanodedetails">
               <div id="dat_details" class='x-ui-layout'></div>
               <div class="details_text">Select a modelling element to show details.</div>
+            </ui-area>
+            <ui-area data-belongs-to-tab="intervals" id="areaintervals" class="inactive">
+              <button title='add entry'><span>New</span></button>
+              <div id="dat_intervals"></div>
+            </ui-area>
+            <ui-area data-belongs-to-tab="rules" id="arearules" class="inactive">
+              <button title='add entry'><span>New</span></button>
+              <div id="dat_rules"></div>
             </ui-area>
           </ui-content>
         </ui-area>

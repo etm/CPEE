@@ -1,0 +1,28 @@
+#arearules, #areaintervals {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  height: 100%;
+  overflow: hidden;
+}
+#arearules > button, #areaintervals > button {
+  align-self: stretch;
+  padding: 0;
+  margin: 0.5em 0em;
+}
+#arearules > button span, #areaintervals > button span {
+  display: inline-block;
+  transform: rotate(-90deg);
+}
+#arearules.inactive, #areaintervals.inactive { display: none; }
+#arearules button.relaxngui_control { display: none; }
+#areaintervals button.relaxngui_control { display: none; }
+
+#detailcolumn #arearules, #detailcolumn #areaintervals {
+  padding-left: 0.5em;
+}
+
+#dat_rules {
+  box-sizing: border-box;
+  padding: 0.5em 0.5em 0.5em 0em;
+}
