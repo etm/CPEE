@@ -32,9 +32,11 @@
 
     <script type="text/javascript" src="/js_libs/uidash.js"></script>
     <script type="text/javascript" src="/js_libs/uidash_custommenu.js"></script>
+    <script type="text/javascript" src="/js_libs/uidash_dialogue.js"></script>
 
     <link   rel="stylesheet"      href="/js_libs/uidash_custommenu.css" type="text/css"/>
     <link   rel="stylesheet"      href="/js_libs/uidash.css" type="text/css"/>
+    <link   rel="stylesheet"      href="/js_libs/uidash_dialogue.css" type="text/css"/>
 
     <link   rel="stylesheet"      href="/js_libs/relaxngui.css" type="text/css"/>
 
@@ -104,7 +106,7 @@
       <ui-tabbar>
         <ui-tab class="switch"                                                ></ui-tab>
         <ui-tab class="inactive hidden" data-tab="instance"  id="tabinstance" >Model</ui-tab>
-        <ui-tab class="inactive hidden" data-tab="documents" id="tabdocuments">Documents</ui-tab>
+        <ui-tab class="inactive hidden" data-tab="documents" id="tabdocuments">Knowledge</ui-tab>
         <ui-behind                                                            ><a style='display:none' target='_blank' id='current-instance'></a><a style='display:none' target='_blank' id='current-instance-properties'>P</a><a style='display:none' target='_blank' id='current-instance-subscriptions'>S</a><a style='display:none' target='_blank' id='current-instance-callbacks'>C</a></ui-behind>
         <ui-last                                                              ><a class="logo" href=".."></a></ui-last>
       </ui-tabbar>
@@ -216,6 +218,28 @@
         </ui-area> <!--}}}-->
       </ui-content>
     </ui-rest>
+
+    <div id="dialogue_anchor"></div>
+    <ui-dialogue class="config">
+      <p>The configuration could not be loaded. Please fix your config.json.</p>
+    </ui-dialogue>
+    <ui-dialogue class="instantiate-url">
+      <p>Instantiation needs a URL (http:// or https://).</p>
+    </ui-dialogue>
+    <ui-dialogue class="no-cpee">
+      <p>No CPEE running.</p>
+    </ui-dialogue>
+    <ui-dialogue class="no-instance" data-positions="top-left">
+      <p>This ain't no CPEE instance.</p>
+    </ui-dialogue>
+    <ui-dialogue class="instance-info">
+      <p>Instance info to identify your instance<br>is necessary.</p>
+      <p><input type="text" name="info" required pattern=".*\S.*" placeholder="Instance info"/></p>
+      <button>create</button>
+    </ui-dialogue>
+    <ui-dialogue class="save-failed">
+      <p>File was moved or deleted. Save testset to disk.</p>
+    </ui-dialogue>
 
   </body>
 </html>

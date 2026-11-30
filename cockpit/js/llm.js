@@ -350,10 +350,6 @@ function load_last_model_before_generation() { //{{{
 } //}}}
 
 function load_file_content(files) { //{{{
-  if (typeof window.FileReader !== 'function') {
-    console.log('FileReader not yet supported');
-    return;
-  }
   var reader = new FileReader();
   reader.onload = function(){
     ui.clean();

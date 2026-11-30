@@ -1,3 +1,12 @@
+function cockpit_dialogue(name, target) { //{{{
+  let dlg = $('ui-dialogue.' + name);
+  let tar = $(target).filter(':visible').first();
+  if (tar.length == 0) { tar = $('#instance > ui-tabbar > ui-tab:not(.switch):not(.inactive)').filter(':visible').first(); }
+  if (tar.length == 0) { tar = $('#dialogue_anchor'); }
+  uidash_dialogue(dlg, tar);
+  return dlg;
+} //}}}
+
 function config_defaults(){
   var default_values = {};
   // logs is missing, so that the button is not shown, when there is no info
@@ -47,7 +56,7 @@ $(document).ready(function() {
         cockpit();
       },
       error: function(){
-        alert('fix your config.json');
+        cockpit_dialogue('config');
       }
     });
   }

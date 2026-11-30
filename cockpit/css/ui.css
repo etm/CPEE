@@ -150,6 +150,14 @@ ui-tabbed ui-tabbar ui-behind button {
   font-size:1.3em;
 }
 
+#dialogue_anchor {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
 span.active {
   font-weight: bold;
   color: #cc0000;

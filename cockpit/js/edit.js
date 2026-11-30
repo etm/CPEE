@@ -35,7 +35,7 @@ $(document).ready(function() {
           $("#lastsaved").text(time);
         },
         error: function() {
-          alert('File was moved or deleted. Save testset to disk.');
+          cockpit_dialogue('save-failed', 'button[name=save]');
         }
       });
     });

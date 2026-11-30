@@ -31,9 +31,11 @@
 
     <script type="text/javascript" src="/js_libs/uidash.js"></script>
     <script type="text/javascript" src="/js_libs/uidash_custommenu.js"></script>
+    <script type="text/javascript" src="/js_libs/uidash_dialogue.js"></script>
 
     <link   rel="stylesheet"      href="/js_libs/uidash_custommenu.css" type="text/css"/>
     <link   rel="stylesheet"      href="/js_libs/uidash.css" type="text/css"/>
+    <link   rel="stylesheet"      href="/js_libs/uidash_dialogue.css" type="text/css"/>
 
     <link   rel="stylesheet"      href="/js_libs/relaxngui.css" type="text/css"/>
 
@@ -142,5 +144,13 @@
       <div id='trackcolumn'>
       </div>
     </div>
+
+    <div id="dialogue_anchor"></div>
+    <ui-dialogue class="config">
+      <p>The configuration could not be loaded. Please fix your config.json.</p>
+    </ui-dialogue>
+    <ui-dialogue class="no-instance" data-positions="top-left">
+      <p>This ain't no CPEE instance.</p>
+    </ui-dialogue>
   </body>
 </html>

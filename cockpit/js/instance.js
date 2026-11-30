@@ -248,7 +248,7 @@ function cockpit() { //{{{
           uidash_activate_tab("#tabexecution");
           create_instance_from($("body").attr('current-base'),q.instantiate,false);
         } else {
-          alert('Nope. Url!');
+          cockpit_dialogue('instantiate-url', '#tabnew');
         }
       } else if (q.new || q.new == "") {
         uidash_activate_tab("#tabinstance");
@@ -316,38 +316,54 @@ function create_instance_from(base,url,exec) {// {{{
           monitor_instance(iu,$("body").attr('current-resources'),false,exec);
         },
         error: function(a,b,c) {
-          alert("No CPEE running.");
+          cockpit_dialogue('no-cpee', 'button[name=base]');
         }
       });
     }
   });
 }// }}}
 function create_instance(base,name,load,exec) {// {{{
-  var info = name ? name : prompt("Instance info?", "Enter info here");
-  if (info != null) {
-    if (info.match(/\S/)) {
-      $.ajax({
-        type: "POST",
-        url: base,
-        dataType: "text",
-        data: "info=" + info,
-        success: function(res){
-          var iu = (base + "//" + res + "/").replace(/\/+/g,"/").replace(/:\//,"://");
-          if (name) {
-            monitor_instance(iu,$("body").attr('current-resources'),load,exec);
-          } else {
-            $("body").attr('current-instance', sanitize_url(iu));
-            $("input[name=instance-url]").val(iu);
-          }
-        },
-        error: function(a,b,c) {
-          alert("No CPEE running.");
-        }
-      });
-    } else {
-      alert("An instance info is necessary!");
-    }
+  if (name && name.match(/\S/)) {
+    create_instance_exec(base,name,name,load,exec);
+    return;
   }
+  let dlg = cockpit_dialogue('instance-info', 'button[name=base]');
+  let inp = dlg.find('input[name=info]');
+  let but = dlg.find('button');
+  let submit = function() {
+    if (!inp.val().match(/\S/)) {
+      inp.trigger('focus');
+      return;
+    }
+    uidash_dialogue_close(dlg);
+    create_instance_exec(base,name,inp.val(),load,exec);
+  };
+  inp.val('').trigger('focus');
+  but.off('click.instanceinfo').on('click.instanceinfo', submit);
+  inp.off('keydown.instanceinfo').on('keydown.instanceinfo', function(e) {
+    if (e.key == 'Enter') { submit(); }
+  });
+}// }}}
+function create_instance_exec(base,name,info,load,exec) {// {{{
+  $.ajax({
+    type: "POST",
+    url: base,
+    dataType: "text",
+    data: "info=" + info,
+    success: function(res){
+      var iu = (base + "//" + res + "/").replace(/\/+/g,"/").replace(/:\//,"://");
+      if (name) {
+        monitor_instance(iu,$("body").attr('current-resources'),load,exec);
+      } else {
+        $("input[name=instance-url]").val(iu);
+        uidash_activate_tab("#tabinstance");
+        monitor_instance(iu,$("input[name=res-url]").val(),false,false);
+      }
+    },
+    error: function(a,b,c) {
+      cockpit_dialogue('no-cpee', 'button[name=base]');
+    }
+  });
 }// }}}
 
 function subscribe(url,retry,success) { //{{{
@@ -552,8 +568,8 @@ function monitor_instance(cin,rep,load,exec) {// {{{
       });
     },
     error: function(a,b,c) {
-      alert("This ain't no CPEE instance");
       uidash_activate_tab("#tabnew");
+      cockpit_dialogue('no-instance', 'input[name=instance-url]');
     }
   });
 }// }}}
@@ -1247,10 +1263,6 @@ async function set_testset(testset,exec) {// {{{
 function load_testsetfile_after() { //{{{
   if (loading) return;
   loading = true;
-  if (typeof window.FileReader !== 'function') {
-    alert('FileReader not yet supportet');
-    return;
-  }
   var files = $('#testsetfile').get(0).files;
   var reader = new FileReader();
   reader.onload = function(){
@@ -1270,10 +1282,6 @@ function load_testsetfile() {// {{{
 function load_modelfile_after() { //{{{
   if (loading) return;
   loading = true;
-  if (typeof window.FileReader !== 'function') {
-    alert('FileReader not yet supportet');
-    return;
-  }
   var files = $('#modelfile').get(0).files;
   var reader = new FileReader();
   reader.onload = function(){
@@ -1596,7 +1604,7 @@ function format_code(res,skim,lnums) {// {{{
     res = res.replace(/\n|$/g,"</div>\n");
   }
   } catch(e) {
-    alert(e.toString());
+    console.error('The description could not be formatted:', e);
   }
   return res;
 }// }}}
