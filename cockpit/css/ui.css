@@ -215,7 +215,7 @@ span.vote {
   width: inherit;
 }
 #dat_details:empty, #dat_history:empty { display: none; }
-div.details_text, div.history_text { padding-top: 1em; }
+div.details_text, div.history_text { padding-top: 0.5em; }
 #dat_details:not(:empty) ~ div.details_text { display: none; }
 #dat_history:not(:empty) ~ div.history_text { display: none; }
 #dat_history.unavailable ~ #history_empty { display: none; }
