@@ -35,13 +35,13 @@ ARGV.options { |opt|
   opt.on("Options:")
   opt.on("--help", "-h", "This text") { puts opt; exit }
 	opt.on("")
-  opt.on(wrap("[archive DIR URL]      save properties from all finished instances listed at URL into DIR. Examples:\ncpee archive ./archive http://localhost:9298/1/\ncpee archive ./archive http://localhost:9298/1-200\ncpee archive ./archive http://localhost:9298/*"))
+  opt.on(wrap("[archive DIR URL]      save properties from all finished instances listed at URL into DIR. Processes with the attribute highlander set to true are not touched. Examples:\ncpee archive ./archive http://localhost:9298/1/\ncpee archive ./archive http://localhost:9298/1-200\ncpee archive ./archive http://localhost:9298/*"))
 	opt.on("")
-  opt.on(wrap("[abandon! URL]         running processes are stopped; ready or stopped processes are abandoned. Examples:\ncpee abandon! http://localhost:9298/1/\ncpee abandon http://localhost:9298/1-200\ncpee abandon http://localhost:9298/*"))
+  opt.on(wrap("[abandon! URL]         running processes are stopped; ready or stopped processes are abandoned. Processes with the attribute highlander set to true are not touched. Examples:\ncpee abandon! http://localhost:9298/1/\ncpee abandon http://localhost:9298/1-200\ncpee abandon http://localhost:9298/*"))
 	opt.on("")
-  opt.on(wrap("[housekeeping DIR URL DAYS] processes whose state did not change for more than DAYS days are stopped and abandoned. Afterwards the properties of all finished and abandoned processes are saved into DIR and the processes are deleted. Processes with the attribute highlander set to true are not touched. Examples:\ncpee housekeeping ./archive http://localhost:9298/1/ 7\ncpee housekeeping ./archive http://localhost:9298/1-200 7\ncpee housekeeping ./archive http://localhost:9298/* 7"))
+  opt.on(wrap("[housekeeping DIR URL DAYS] processes whose state did not change for more than DAYS days are stopped and abandoned. Afterwards the properties of these processes, and of finished and abandoned processes whose state did not change for more than DAYS days, are saved into DIR and the processes are deleted. Processes with the attribute highlander set to true are not touched. Examples:\ncpee housekeeping ./archive http://localhost:9298/1/ 7\ncpee housekeeping ./archive http://localhost:9298/1-200 7\ncpee housekeeping ./archive http://localhost:9298/* 7"))
 	opt.on("")
-  opt.on(wrap("[abandon URL]          ready or stopped processes are abandoned. Examples:\ncpee abandon http://localhost:9298/1/\ncpee abandon http://localhost:9298/1-200\ncpee abandon http://localhost:9298/*"))
+  opt.on(wrap("[abandon URL]          ready or stopped processes are abandoned. Processes with the attribute highlander set to true are not touched. Examples:\ncpee abandon http://localhost:9298/1/\ncpee abandon http://localhost:9298/1-200\ncpee abandon http://localhost:9298/*"))
 	opt.on("")
   opt.on(wrap("[stopping URL]         print all stopping proccess ids"))
 	opt.on("")
@@ -76,6 +76,11 @@ p1      = ARGV[1]
 p2      = ARGV[2]
 p3      = ARGV[3]
 cockpit = "#{curpath}/../cockpit/"
+
+def highlander?(url)
+  hl = Typhoeus.get(File.join(url,'properties','attributes','highlander','/'))
+  hl.success? && hl.response_body.strip == 'true'
+end
 
 def js_libs(cockpit)
   res = Typhoeus.get('https://cpee.org/js_libs/js_libs.zip')
@@ -198,6 +203,7 @@ elsif command == 'archive'
           if doc.root.qname.to_s == "instances"
             doc.root.children.each do |i|
               if ["finished","abandoned"].include?(i.attributes['state']) || (["ready"].include?(i.attributes['state']) && Time.parse(i.attributes['changed']).to_i < Time.now-(60*60*24))
+                next if highlander?(File.join(base,name.to_s,i.attributes['id']))
                 prop = Typhoeus.get(File.join(base,name.to_s,i.attributes['id'],'properties','/'))
                 if prop.success?
                   File.write(File.join(p1,i.attributes['uuid'] + '.xml'),prop.response_body) if prop.headers['Content-Type'] =~ /^(text|application)\/xml/
@@ -211,6 +217,7 @@ elsif command == 'archive'
               xprop = XML::Smart::string(prop.response_body)
               xprop.register_namespace 'p', 'http://cpee.org/ns/properties/2.0'
               if ["finished","abandoned"].include?(xprop.find("string(/p:properties/p:state)")) || (["ready"].include?(xprop.find("string(/p:properties/p:state)")) && Time.parse(xprop.find("string(/p:properties/p:state/@changed)")) < Time.now-(60*60*12))
+                next if xprop.find("string(/p:properties/p:attributes/p:highlander)").strip == 'true'
                 uuid = xprop.find("string(/p:properties/p:attributes/p:uuid)")
                 id = name.to_s
                 File.write(File.join(p1,uuid + '.xml'),prop.response_body) if prop.headers['Content-Type'] =~ /^(text|application)\/xml/
@@ -283,7 +290,7 @@ elsif command == 'abandon!'
   names.each do |name|
     print "Working on: " + name.to_s + "\r"
     res1 = Typhoeus.get(File.join(base,name.to_s,'properties','state','/'))
-    if res1.success?
+    if res1.success? && %w(running stopping ready stopped).include?(res1.response_body) && !highlander?(File.join(base,name.to_s))
       if res1.response_body == 'running'
         Typhoeus.put(File.join(base,name.to_s,'properties','state','/'), headers: {'Content-Type' => 'application/x-www-form-urlencoded'}, body: "value=stopping")
       elsif res1.response_body == 'stopping'
@@ -319,9 +326,10 @@ elsif command == 'housekeeping'
       XML::Smart.string(res.response_body) do |doc|
         doc.find('//instance').each do |ele|
           id = ele.attributes['id']
+          next unless (Time.parse(ele.attributes['state_changed']) rescue Time.now) < limit
           if done.include?(ele.attributes['state'])
             archivable << id
-          elsif active.include?(ele.attributes['state']) && (Time.parse(ele.attributes['state_changed']) rescue Time.now) < limit
+          elsif active.include?(ele.attributes['state'])
             candidates << id
           else
             next
@@ -345,22 +353,21 @@ elsif command == 'housekeeping'
       print "Checking: " + name.to_s + "\r"
       state = Typhoeus.get(File.join(base,name.to_s,'properties','state','/'))
       next unless state.success?
-      if done.include?(state.response_body)
-        archivable << name
-        next
-      end
-      next unless active.include?(state.response_body)
+      next unless done.include?(state.response_body) || active.include?(state.response_body)
       changed = Typhoeus.get(File.join(base,name.to_s,'properties','state','@changed','/'))
       next unless changed.success?
       next unless (Time.parse(changed.response_body) rescue Time.now) < limit
-      candidates << name
+      if done.include?(state.response_body)
+        archivable << name
+      else
+        candidates << name
+      end
     end
     puts
   end
   highlander = lambda do |name|
     next highlanders[name] if highlanders.key?(name)
-    hl = Typhoeus.get(File.join(base,name.to_s,'properties','attributes','highlander','/'))
-    hl.success? && hl.response_body.strip == 'true'
+    highlander?(File.join(base,name.to_s))
   end
   archivable.reject!(&highlander)
   pending = candidates.reject(&highlander)
@@ -455,7 +462,7 @@ elsif command == 'abandon'
   names.each do |name|
     print "Working on: " + name.to_s + "\r"
     res1 = Typhoeus.get(File.join(base,name.to_s,'properties','state','/'))
-    if res1.success?
+    if res1.success? && %w(stopping ready stopped).include?(res1.response_body) && !highlander?(File.join(base,name.to_s))
       if res1.response_body == 'stopping'
         Typhoeus.put(File.join(base,name.to_s,'properties','state','/'), headers: {'Content-Type' => 'application/x-www-form-urlencoded'}, body: "value=stopping")
       elsif res1.response_body == 'ready' || res1.response_body == 'stopped'
