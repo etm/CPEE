@@ -53,6 +53,7 @@
     <script type="text/javascript" src="/js_libs/wfadaptor_extended_columns.js"></script>
     <script type="text/javascript" src="js/edit.js"></script>
     <script type="text/javascript" src="js/modifiers.js"></script>
+    <script type="text/javascript" src="js/history.js"></script>
     <script type="text/javascript" src="themes/base.js"></script>
     <link rel="stylesheet" href="css/ui.css" type="text/css"/>
     <link rel="stylesheet" href="css/history.css" type="text/css"/>
@@ -291,12 +292,25 @@
             <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
             <ui-tab class="inactive" data-tab="intervals"   id="tabintervals"  >Validity Intervals</ui-tab>
             <ui-tab class="inactive" data-tab="rules"       id="tabrules"      >Rules</ui-tab>
+            <ui-tab class="inactive" data-tab="history"     id="tabhistory"    >History</ui-tab>
             <ui-behind                                                         ></ui-behind>
           </ui-tabbar>
           <ui-content>
             <ui-area data-belongs-to-tab="nodedetails" id="areanodedetails">
               <div id="dat_details" class='x-ui-layout'></div>
               <div class="details_text">Select a modelling element to show details.</div>
+            </ui-area>
+            <ui-area data-belongs-to-tab="history" id="areahistory" class="inactive">
+              <table id="dat_history" class="x-ui-layout unavailable"></table>
+              <template id="history_row">
+                <tr>
+                  <td class='fixed'></td>
+                  <td class='long'></td>
+                  <td class='fixed'><button title='load this version into the instance'>load</button></td>
+                </tr>
+              </template>
+              <div id="history_empty" class="history_text">No history yet.</div>
+              <div id="history_unavailable" class="history_text">No history service available.</div>
             </ui-area>
             <ui-area data-belongs-to-tab="intervals" id="areaintervals" class="inactive">
               <button title='add entry'><span>New</span></button>
@@ -312,6 +326,17 @@
         <ui-area data-belongs-to-tab="log" id="arealog" class="inactive">
           <div>Persistent Log: <a style='display:none' target='_blank' id='current-log'></a> [<a style='display:none' target='_blank' id='xml-log'>X</a>,<a style='display:none' target='_blank' id='shifted-log'>S</a>]</div>
           <table id="dat_log" class="x-ui-layout"></table>
+          <template id="log_row">
+            <tr>
+              <td class='fixed'><a>D</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'><a>T</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='long'>... check in persistent log ...</td>
+            </tr>
+          </template>
         </ui-area>
       </ui-content>
     </ui-rest>
@@ -336,6 +361,11 @@
     </ui-dialogue>
     <ui-dialogue class="save-failed">
       <p>File was moved or deleted. Save testset to disk.</p>
+    </ui-dialogue>
+
+    <ui-dialogue class="history-load">
+      <p>Are you sure you want to promote this version<br>to be the current version?</p>
+      <button>promote</button>
     </ui-dialogue>
 
   </body>

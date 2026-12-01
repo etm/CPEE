@@ -53,6 +53,7 @@
     <script type="text/javascript" src="/js_libs/wfadaptor_extended_columns.js"></script>
     <script type="text/javascript" src="js/edit.js"></script>
     <script type="text/javascript" src="js/modifiers.js"></script>
+    <script type="text/javascript" src="js/history.js"></script>
     <script type="text/javascript" src="themes/base.js"></script>
     <link rel="stylesheet" href="css/ui.css" type="text/css"/>
     <link rel="stylesheet" href="css/history.css" type="text/css"/>
@@ -289,6 +290,7 @@
             <ui-before                                                         ></ui-before>
             <ui-tab class="switch"                                             ></ui-tab>
             <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
+            <ui-tab class="inactive" data-tab="history"     id="tabhistory"    >History</ui-tab>
             <ui-behind                                                         ></ui-behind>
           </ui-tabbar>
           <ui-content>
@@ -296,11 +298,34 @@
               <div id="dat_details" class='x-ui-layout'></div>
               <div class="details_text">Select a modelling element to show details.</div>
             </ui-area>
+            <ui-area data-belongs-to-tab="history" id="areahistory" class="inactive">
+              <table id="dat_history" class="x-ui-layout unavailable"></table>
+              <template id="history_row">
+                <tr>
+                  <td class='fixed'></td>
+                  <td class='long'></td>
+                  <td class='fixed'><button title='load this version into the instance'>load</button></td>
+                </tr>
+              </template>
+              <div id="history_empty" class="history_text">No history yet.</div>
+              <div id="history_unavailable" class="history_text">No history service available.</div>
+            </ui-area>
           </ui-content>
         </ui-area>
         <ui-area data-belongs-to-tab="log" id="arealog" class="inactive"> <!--{{{-->
           <div>Persistent Log: <a style='display:none' target='_blank' id='current-log'></a> [<a style='display:none' target='_blank' id='xml-log'>X</a>,<a style='display:none' target='_blank' id='shifted-log'>S</a>]</div>
           <table id="dat_log" class="x-ui-layout"></table>
+          <template id="log_row">
+            <tr>
+              <td class='fixed'><a>D</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'><a>T</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='long'>... check in persistent log ...</td>
+            </tr>
+          </template>
         </ui-area> <!--}}}-->
         <ui-area data-belongs-to-tab="comp" id="areacomp" class="inactive"> <!--{{{-->
           <div>
@@ -313,6 +338,42 @@
             </ul>
           </div>
           <div id="comp_log" class="x-ui-layout"></div>
+          <template id="comp_log_parts">
+            <div data-part="empty">No messages found.</div>
+            <div data-part="pretests">Pre-Tests</div>
+            <div data-part="header"></div>
+            <div data-part="message" class="indent"></div>
+            <div data-part="violations">Violations:</div>
+            <div data-part="none" class="indent">None</div>
+            <div data-part="violation" class="indent">unknown</div>
+            <div data-part="evidence" class="indent indent-level-2"></div>
+            <div data-part="resolution">Resolution <span>unknown</span>:</div>
+            <div data-part="action" class="indent">Repair Action: <span>N/A</span></div>
+            <div data-part="risk" class="indent">Risk: <span>N/A</span></div>
+            <div data-part="pst" class="indent">PST: <a>Download the PST</a></div>
+            <div data-part="error" class="indent error">Error</div>
+            <pre data-part="raw"></pre>
+            <div data-part="no_instance">No instance loaded.</div>
+            <div data-part="loading">Loading compliance log...</div>
+            <div data-part="log_failed">Could not load compliance log.</div>
+            <div data-part="stale">Last log is older than 60 seconds. Requesting fresh verification...</div>
+            <div data-part="preparing">Preparing semantic verification payload...</div>
+            <div data-part="running">Running semantic verification...</div>
+            <div data-part="identifying">Identifying violations...</div>
+            <div data-part="identify_failed">Violation identification failed: <span>Unknown error</span></div>
+            <div data-part="no_result">No compliance result available. Run Identify Violations first.</div>
+            <div data-part="no_process">Could not extract the current process XML.</div>
+            <div data-part="repairing">Repairing violations...</div>
+            <div data-part="repair_failed">Repair failed: <span>Unknown error</span></div>
+            <div data-part="testset_collect">Could not collect the current testset XML.</div>
+            <div data-part="testset_serialize">Could not serialize testset XML.</div>
+            <div data-part="testset_load">Could not load the current testset.</div>
+            <div data-part="no_description">Could not extract description XML from testset.</div>
+            <div data-part="verify_unexpected">Compliance verify returned an unexpected response.</div>
+            <div data-part="verify_failed">Compliance verify failed.</div>
+            <div data-part="semantic_unexpected">Semantic verification returned an unexpected response.</div>
+            <div data-part="semantic_failed">Semantic verification failed.</div>
+          </template>
         </ui-area> <!--}}}-->
       </ui-content>
     </ui-rest>
@@ -337,6 +398,11 @@
     </ui-dialogue>
     <ui-dialogue class="save-failed">
       <p>File was moved or deleted. Save testset to disk.</p>
+    </ui-dialogue>
+
+    <ui-dialogue class="history-load">
+      <p>Are you sure you want to promote this version<br>to be the current version?</p>
+      <button>promote</button>
     </ui-dialogue>
 
   </body>

@@ -12,7 +12,7 @@
 }
 #dat_history tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
 #dat_history td.fixed { padding-right: 1em; }
-#dat_history button { font-size: 1em; }
+#dat_history button { font-size: 0.9em; }
 
 #dat_history:empty { display: none; }
 div.history_text { padding-top: 0.5em; }

@@ -210,6 +210,20 @@
             <div id='prompt' contenteditable="true" title="CTRL-ENTER or press '➤' to submit ..." placeholder="Please enter your modelling instructions here..."></div>
           </div>
           <div id='status'></div>
+          <template id="llm_messages">
+            <span data-msg="tokens"><span></span> (<span></span> ￪TK, <span></span> ￬TK)</span>
+            <span data-msg="unreachable">LLM Service not reachable (request status <span></span>)!</span>
+            <span data-msg="not_modelling">Your request seems to be not about process modelling (or anything covered by the installed plugins).</span>
+            <span data-msg="plugin_broken">The intent plugin '<span></span>' is not working properly.</span>
+            <span data-msg="intent">analyses user intent</span>
+            <span data-msg="creating">creates model</span>
+            <span data-msg="dataflow">selects endpoints and calculates dataflow</span>
+            <span data-msg="validating">validates dataflow</span>
+            <span data-msg="thinking">thinks</span>
+            <span data-msg="nothing">Successfully done nothing</span>
+            <span data-msg="undo">Undo</span>
+            <span data-msg="restored">Previous model restored.</span>
+          </template>
           <div id='llm_params' class="multi">
              <select name="generation" id="generation" class='hidden'>
                <option value="model" selected="selected">Only Model</option>
@@ -254,6 +268,17 @@
         <ui-area data-belongs-to-tab="log" id="arealog" class="inactive"> <!--{{{-->
           <div>Persistent Log: <a style='display:none' target='_blank' id='current-log'></a> [<a style='display:none' target='_blank' id='xml-log'>X</a>,<a style='display:none' target='_blank' id='shifted-log'>S</a>]</div>
           <table id="dat_log" class="x-ui-layout"></table>
+          <template id="log_row">
+            <tr>
+              <td class='fixed'><a>D</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'><a>T</a></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='fixed'></td>
+              <td class='fixed'>&#160;-&#160;</td>
+              <td class='long'>... check in persistent log ...</td>
+            </tr>
+          </template>
         </ui-area> <!--}}}-->
       </ui-content>
     </ui-rest>

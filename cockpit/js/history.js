@@ -40,15 +40,16 @@ function history_list() { //{{{
     success: function(res) {
       let tab = $('#dat_history');
       tab.empty().removeClass('unavailable');
-      (res.commits || []).forEach(function(c,i){
-        let tr = $('<tr></tr>');
+      res.commits.forEach(function(c,i){
+        let tr = $(document.importNode(document.querySelector('#history_row').content.firstElementChild,true));
+        let tds = tr.children('td');
         let date = new Date(c.time).strftime('%y-%m-%d %H:%M:%S');
-        tr.append($("<td class='fixed'></td>").text(date));
-        tr.append($("<td class='long'></td>").text(c.message));
+        tds.eq(0).text(date);
+        tds.eq(1).text(c.message);
         if (i == 0) {
-          tr.append($("<td class='fixed'></td>"));
+          tds.eq(2).empty();
         } else {
-          tr.append($("<td class='fixed'></td>").append($('<button>load</button>').attr('title','load this version into the instance').on('click',function(){ history_confirm(this,c.uuid,date); })));
+          tds.eq(2).children('button').on('click',function(){ history_confirm(this,c.uuid,date); });
         }
         tab.append(tr);
       });

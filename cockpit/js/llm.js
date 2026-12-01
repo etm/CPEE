@@ -1,12 +1,17 @@
 var last_model_before_generation = undefined;
 var default_llm = "gemini-3.1-flash-lite";
 
+function llm_msg(name,...args) { //{{{
+  let msg = $(document.querySelector('#llm_messages').content.querySelector('[data-msg="' + name + '"]').cloneNode(true));
+  msg.children('span').each(function(i){ $(this).text(args[i]); });
+  return msg.text();
+} //}}}
 function xhr_error(xhr) { //{{{
   if (xhr.responseJSON && xhr.responseJSON.error) {
     return xhr.responseJSON.error;
   }
   if (xhr.responseText) {
-    return 'LLM Service not reachable (request status ' + xhr.status + ')!'
+    return llm_msg('unreachable',xhr.status);
   }
   return xhr.statusText;
 } //}}}
@@ -31,7 +36,7 @@ function add_tokens(a,b) { //{{{
   return { input: a.input + b.input, output: a.output + b.output };
 } //}}}
 function with_tokens(text,tokens) { //{{{
-  return text + ' (' + tokens.input + ' ￪TK, ' + tokens.output + ' ￬TK)';
+  return llm_msg('tokens',text,tokens.input,tokens.output);
 } //}}}
 
 function add_prompt(input,content) { //{{{
@@ -73,7 +78,7 @@ function call_llm_service_intent(input, llm, llms, dslx, messages, documents, in
 
       if (intent === null) {
         // no intent matched at all
-        ui.success(llms,with_tokens("Your request seems to be not about process modelling (or anything covered by the installed plugins).",tokens));
+        ui.success(llms,with_tokens(llm_msg('not_modelling'),tokens));
         send_expositions(interaction,[[{ 'type': 'Intent Handling', 'lifecycle': 'denied', 'artefact': 'Message', 'llm': llm }, "Request denied. Only process modelling allowed."]]);
         def.resolve(null,tokens);
         return;
@@ -115,10 +120,11 @@ function call_llm_service_intent(input, llm, llms, dslx, messages, documents, in
       } catch (xhr) {
         tokens = add_tokens(tokens,used_tokens(xhr));
         let trimmed_url = intent.url.replace(/\/+$/, '');
-        ui.error(llms,with_tokens("The intent plugin \'" + trimmed_url.substr(trimmed_url.lastIndexOf('/') + 1) + "\' is not working properly.",tokens));
+        let broken = llm_msg('plugin_broken',trimmed_url.substr(trimmed_url.lastIndexOf('/') + 1));
+        ui.error(llms,with_tokens(broken,tokens));
         send_expositions(interaction,[
           [{ 'type': 'Intent Handling', 'lifecycle': 'failed', 'artefact': 'Tokens', 'llm': llm }, JSON.stringify(used_tokens(xhr))],
-          [{ 'type': 'Intent Handling', 'lifecycle': 'failed', 'artefact': 'Message', 'llm': llm }, "The intent plugin \'" + trimmed_url.substr(trimmed_url.lastIndexOf('/') + 1) + "\' is not working properly."]
+          [{ 'type': 'Intent Handling', 'lifecycle': 'failed', 'artefact': 'Message', 'llm': llm }, broken]
         ]);
         def.resolve(null,tokens);
         return;
@@ -391,7 +397,7 @@ function create(prompt,llms,generation,mode) {
     [{ 'type': 'Intent Handling', 'lifecycle': 'start', 'artefact': 'Message', 'llm': myllm }, 'User intent analysis'],
     [{ 'type': 'Intent Handling', 'lifecycle': 'input', 'artefact': 'User Input' }, input]
   ]);
-  ui.querying(llms,'analyses user intent');
+  ui.querying(llms,llm_msg('intent'));
 
   let documents = save['documents'] ? save['documents'].save_object() : {};
   let history_promise = (typeof($('body').attr('current-document-store')) != "undefined" && documents && ('chat_history' in documents))
@@ -403,7 +409,7 @@ function create(prompt,llms,generation,mode) {
     call_llm_service_intent(input,myllm,llms,save['dslx'],messages,documents,interaction).done((piped,itokens) => {
       tokens = itokens;
       if (piped !== null) {
-        ui.querying(llms,'creates model');
+        ui.querying(llms,llm_msg('creating'));
         send_expositions(interaction,[[{ 'type': 'Model Generation', 'lifecycle': 'start', 'artefact': 'Message', 'llm': myllm }, (prompt_type.startsWith('generate_') ? 'Create' : 'Adapt') + ' model']]);
         call_llm_service_model(save['dslx'],piped,myllm,prompt_type).done((data,mtokens) => {
           tokens = add_tokens(tokens,mtokens);
@@ -438,7 +444,7 @@ function create(prompt,llms,generation,mode) {
             ui.success(llms,with_tokens(summary,tokens));
           } else {
             if (gen == "dataflow") {
-              ui.querying(llms,'selects endpoints and calculates dataflow'); //{{{
+              ui.querying(llms,llm_msg('dataflow')); //{{{
               send_expositions(interaction,[[{ 'type': 'Dataflow', 'lifecycle': 'start', 'artefact': 'Message', 'llm': myllm }, 'Select endpoints and calculate dataflow']]);
               call_llm_service_dataflow($X(data.output_cpee).serializePrettyXML(),input,myllm).done((data,dtokens) => {
                 tokens = add_tokens(tokens,dtokens);
@@ -454,7 +460,7 @@ function create(prompt,llms,generation,mode) {
                   data: data.endpoints
                 });
 
-                ui.querying(llms,'validates dataflow');
+                ui.querying(llms,llm_msg('validating'));
                 send_expositions(interaction,[
                   [{ 'type': 'Dataflow', 'lifecycle': 'result', 'artefact': 'Tokens', 'llm': data.used_llm }, JSON.stringify(dtokens)],
                   [{ 'type': 'Dataflow', 'lifecycle': 'result', 'artefact': 'LLM Text', 'llm': data.used_llm }, data.dataflow],
@@ -499,8 +505,8 @@ function create(prompt,llms,generation,mode) {
               ui.success(llms,with_tokens(summary,tokens));
               send_expositions(interaction,[[{ 'type': 'Model Generation', 'lifecycle': 'result', 'artefact': 'Change Summary' }, summary]]); //}}}
             } else {
-              ui.success(llms,with_tokens("Successfully done nothing",tokens));
-              send_expositions(interaction,[[{ 'type': 'Model Generation', 'lifecycle': 'result', 'artefact': 'Message' }, "Successfully done nothing"]]);
+              ui.success(llms,with_tokens(llm_msg('nothing'),tokens));
+              send_expositions(interaction,[[{ 'type': 'Model Generation', 'lifecycle': 'result', 'artefact': 'Message' }, llm_msg('nothing')]]);
             }
           }
         })
@@ -543,26 +549,26 @@ $(document).ready(async function() { //{{{
   });
   $(document).on('click','#generate_itext_button',function(e){
     ui.clean();
-    ui.querying($('#llms'),'thinks');
+    ui.querying($('#llms'),llm_msg('thinking'));
     let interaction = create_interaction_uuid();
     send_expositions(interaction,[[{ 'type': 'LLM Text', 'lifecycle': 'start', 'artefact': 'Message', 'llm': $('#llms').find(":selected").val() || default_llm }, 'Create text description of the CPEE-Tree (file)']]);
     call_llm_text_service($('#prompt'),$('#llms'),'file',interaction);
   });
   $(document).on('click','#generate_text_button',function(e){
     ui.clean();
-    ui.querying($('#llms'),'thinks');
+    ui.querying($('#llms'),llm_msg('thinking'));
     let interaction = create_interaction_uuid();
     send_expositions(interaction,[[{ 'type': 'LLM Text', 'lifecycle': 'start', 'artefact': 'Message', 'llm': $('#llms').find(":selected").val() || default_llm }, 'Create text description of the CPEE-Tree (prompt)']]);
     call_llm_text_service($('#prompt'),$('#llms'),'show',interaction);
   });
   $(document).on('click','#prompt_undo_button',function(e){
     ui.clean();
-    ui.input($('#llms'),'Undo');
-    ui.querying($('#llms'),'thinks');
+    ui.input($('#llms'),llm_msg('undo'));
+    ui.querying($('#llms'),llm_msg('thinking'));
     let interaction = create_interaction_uuid();
     send_expositions(interaction,[[{ 'type': 'Undo', 'lifecycle': 'start', 'artefact': 'Message' }, 'Restore previous CPEE-Tree']]);
     load_last_model_before_generation().done(() => {
-      ui.success($('#llms'),'Previous model restored.');
+      ui.success($('#llms'),llm_msg('restored'));
       send_expositions(interaction,[[{ 'type': 'Undo', 'lifecycle': 'result', 'artefact': 'Message' }, 'Previous CPEE-Tree restored.']]);
     }).fail((xhr) => {
       ui.error($('#llms'),xhr_error(xhr));

@@ -1632,6 +1632,8 @@ function serialize_hash(ary) { //{{{
 } //}}}
 
 function append_to_log(what,type,message) {//{{{
+  let tpl = document.querySelector('#log_row');
+  if (!tpl) { return; }
   var d = new Date();
   message = message.replace(/,\"/g,', "');
   message = message.replace(/,\{/g,', {');
@@ -1639,16 +1641,15 @@ function append_to_log(what,type,message) {//{{{
   message = message.replace(/:\"/g,': "');
   message = message.replace(/:\{/g,': {');
   message = message.replace(/:\[/g,': [');
-  message = message.replace(/&/g, '&amp;');
-  message = message.replace(/</g, '&lt;');
-  message = message.replace(/>/g, '&gt;');
-  message = message.replace(/"/g, '&quot;');
-  message = message.replace(/'/g, '&apos;');
-  if (type == 'description/change' || type == 'description/sync') {
-    $("#dat_log").prepend("<tr><td class='fixed'><a title=\"" + d.strftime("[%d/%b/%Y %H:%M:%S]") + "\">D</a></td><td class='fixed'>&#160;-&#160;</td><td class='fixed'><a title=\"" + what + "\">T</a></td><td class='fixed'>&#160;-&#160;</td><td class='fixed'>" +  type + "</td><td class='fixed'>&#160;-&#160;</td><td class='long'>... check in persistent log ...</td></tr>");
-  } else {
-    $("#dat_log").prepend("<tr><td class='fixed'><a title=\"" + d.strftime("[%d/%b/%Y %H:%M:%S]") + "\">D</a></td><td class='fixed'>&#160;-&#160;</td><td class='fixed'><a title=\"" + what + "\">T</a></td><td class='fixed'>&#160;-&#160;</td><td class='fixed'>" +  type + "</td><td class='fixed'>&#160;-&#160;</td><td class='long'>" +  message + "</td></tr>");
+  let row = $(document.importNode(tpl.content.firstElementChild,true));
+  let tds = row.children('td');
+  tds.eq(0).children('a').attr('title',d.strftime("[%d/%b/%Y %H:%M:%S]"));
+  tds.eq(2).children('a').attr('title',what);
+  tds.eq(4).text(type);
+  if (type != 'description/change' && type != 'description/sync') {
+    tds.eq(6).text(message);
   }
+  $("#dat_log").prepend(row);
   var dle = $("#dat_log").children();
   if (dle.length > 100) {
     dle.slice(100).each((k,ele) => {

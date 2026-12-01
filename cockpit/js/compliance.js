@@ -47,10 +47,7 @@ $(document).ready(function() { //{{{
           if (fallback) {
             tryLoad(fallback, null);
           } else {
-            $('#comp_log').html('Could not load compliance log.');
-            if (typeof renderOptions.onError === 'function') {
-              renderOptions.onError('Could not load compliance log.');
-            }
+            comp_log_show('log_failed');
           }
         }
       });
@@ -94,11 +91,9 @@ $(document).ready(function() { //{{{
   function triggerComplianceSubscriber(uuid, onSuccess, onError) {
     getCurrentTestsetXml(
       function(testsetXml) {
-        var notification;
-        try {
-          notification = buildSubscriptionLikeNotification(testsetXml, uuid);
-        } catch (error) {
-          onError(error.message || 'Failed to build compliance notification payload.');
+        var notification = buildSubscriptionLikeNotification(testsetXml, uuid);
+        if (!notification) {
+          onError('no_description');
           return;
         }
 
@@ -117,29 +112,25 @@ $(document).ready(function() { //{{{
           contentType: false,
           dataType: 'text',
           success: function(_response, _textStatus, xhr) {
-            if (xhr && xhr.status === 200) {
+            if (xhr.status === 200) {
               onSuccess();
               return;
             }
 
-            var body = xhr && xhr.responseText ? xhr.responseText : 'Compliance verify returned an unexpected response.';
-            onError(body);
+            onError(xhr.responseText ? 'raw' : 'verify_unexpected', xhr.responseText);
           },
           error: function(xhr) {
-            var body = xhr && xhr.responseText ? xhr.responseText : 'Compliance verify failed.';
-            onError(body);
+            onError(xhr.responseText ? 'raw' : 'verify_failed', xhr.responseText);
           }
         });
       },
-      function(message) {
-        onError(message);
-      }
+      onError
     );
   }
 
   function getCurrentTestsetXml(onSuccess, onError) {
     if (typeof get_testset !== 'function') {
-      onError('Could not collect the current testset XML.');
+      onError('testset_collect');
       return;
     }
 
@@ -147,7 +138,7 @@ $(document).ready(function() { //{{{
 
     deferred.done(function(_name, testset) {
       if (!testset || typeof testset.serializePrettyXML !== 'function') {
-        onError('Could not serialize testset XML.');
+        onError('testset_serialize');
         return;
       }
 
@@ -155,7 +146,7 @@ $(document).ready(function() { //{{{
     });
 
     deferred.fail(function() {
-      onError('Could not load the current testset.');
+      onError('testset_load');
     });
 
     get_testset(deferred);
@@ -199,7 +190,7 @@ $(document).ready(function() { //{{{
       if (child.nodeType !== 1) {
         continue;
       }
-      attributes[child.localName || child.nodeName] = (child.textContent || '').trim();
+      attributes[child.localName] = child.textContent.trim();
     }
 
     return attributes;
@@ -216,7 +207,7 @@ $(document).ready(function() { //{{{
     var descriptionXml = extractDescriptionXmlFromTestset(testsetXml);
 
     if (!descriptionXml) {
-      throw new Error('Could not extract description XML from testset.');
+      return null;
     }
 
     var instanceId = extractInstanceId();
@@ -242,11 +233,11 @@ $(document).ready(function() { //{{{
   $("#verify").click(function(){
     var uuid = save.attributes_raw && save.attributes_raw.uuid;
     if (!uuid) {
-      $('#comp_log').html('No instance loaded.');
+      comp_log_show('no_instance');
       return;
     }
 
-    $('#comp_log').html('Loading compliance log...');
+    comp_log_show('loading');
 
     loadComplianceLog(uuid, {
       onLoaded: function(result) {
@@ -258,15 +249,13 @@ $(document).ready(function() { //{{{
           return;
         }
 
-        $('#comp_log').html('Last log is older than 60 seconds. Requesting fresh verification...');
+        comp_log_show('stale');
         triggerComplianceSubscriber(
           uuid,
           function() {
             loadComplianceLog(uuid);
           },
-          function(message) {
-            $('#comp_log').html('<pre>' + escapeHtml(message || 'Failed to request fresh verification.') + '</pre>');
-          }
+          comp_log_show
         );
       }
     });
@@ -275,21 +264,19 @@ $(document).ready(function() { //{{{
   $("#semantic_verify").click(function(){
     var uuid = save.attributes_raw && save.attributes_raw.uuid;
     if (!uuid) {
-      $('#comp_log').html('No instance loaded.');
+      comp_log_show('no_instance');
       return;
     }
 
-    $('#comp_log').html('Preparing semantic verification payload...');
+    comp_log_show('preparing');
 
     getCurrentTestsetXml(
       function(testsetXml) {
-        $('#comp_log').html('Running semantic verification...');
+        comp_log_show('running');
 
-        var notification;
-        try {
-          notification = buildSubscriptionLikeNotification(testsetXml, uuid);
-        } catch (error) {
-          $('#comp_log').html(escapeHtml(error.message || 'Failed to build semantic verification payload.'));
+        var notification = buildSubscriptionLikeNotification(testsetXml, uuid);
+        if (!notification) {
+          comp_log_show('no_description');
           return;
         }
 
@@ -308,34 +295,30 @@ $(document).ready(function() { //{{{
           contentType: false,
           dataType: 'text',
           success: function(_response, _textStatus, xhr) {
-            if (xhr && xhr.status === 200) {
+            if (xhr.status === 200) {
               loadComplianceLog(uuid, { semantic: true });
               return;
             }
 
-            var body = xhr && xhr.responseText ? xhr.responseText : 'Semantic verification returned an unexpected response.';
-            $('#comp_log').html('<pre>' + escapeHtml(body) + '</pre>');
+            comp_log_show(xhr.responseText ? 'raw' : 'semantic_unexpected', xhr.responseText);
           },
           error: function(xhr) {
-            var body = xhr && xhr.responseText ? xhr.responseText : 'Semantic verification failed.';
-            $('#comp_log').html('<pre>' + escapeHtml(body) + '</pre>');
+            comp_log_show(xhr.responseText ? 'raw' : 'semantic_failed', xhr.responseText);
           }
         });
       },
-      function(message) {
-        $('#comp_log').html(escapeHtml(message));
-      }
+      comp_log_show
     );
   });
 
   $("#identify-violations").click(function(){
     var uuid = save.attributes_raw && save.attributes_raw.uuid;
     if (!uuid) {
-      $('#comp_log').html('No instance loaded.');
+      comp_log_show('no_instance');
       return;
     }
 
-    $('#comp_log').html('Loading compliance log...');
+    comp_log_show('loading');
 
     var baseUrl = 'https://cpee.org/comp-log/';
     var currentUrl = baseUrl + uuid + '.xes.yaml';
@@ -354,7 +337,7 @@ $(document).ready(function() { //{{{
             fileName
           );
 
-          $('#comp_log').html('Identifying violations...');
+          comp_log_show('identifying');
 
           $.ajax({
             type: 'POST',
@@ -368,8 +351,7 @@ $(document).ready(function() { //{{{
               renderViolationMessages(result);
             },
             error: function(xhr) {
-              var detail = xhr && xhr.responseText ? xhr.responseText : 'Unknown error';
-              $('#comp_log').html('Violation identification failed: ' + detail);
+              comp_log_show('identify_failed', xhr.responseText);
             }
           });
         },
@@ -377,7 +359,7 @@ $(document).ready(function() { //{{{
           if (fallback) {
             tryLoad(fallback, null);
           } else {
-            $('#comp_log').html('Could not load compliance log.');
+            comp_log_show('log_failed');
           }
         }
       });
@@ -389,18 +371,18 @@ $(document).ready(function() { //{{{
   $("#repair-violations").click(function(){
     var uuid = save.attributes_raw && save.attributes_raw.uuid;
     if (!uuid) {
-      $('#comp_log').html('No instance loaded.');
+      comp_log_show('no_instance');
       return;
     }
 
     if (!latestComplianceResult) {
-      $('#comp_log').html('No compliance result available. Run Identify Violations first.');
+      comp_log_show('no_result');
       return;
     }
 
     var originalPstXml = getCurrentProcessXml();
     if (!originalPstXml) {
-      $('#comp_log').html('Could not extract the current process XML.');
+      comp_log_show('no_process');
       return;
     }
 
@@ -416,7 +398,7 @@ $(document).ready(function() { //{{{
       'compliance_result.json'
     );
 
-    $('#comp_log').html('Repairing violations...');
+    comp_log_show('repairing');
 
     $.ajax({
       type: 'POST',
@@ -431,12 +413,10 @@ $(document).ready(function() { //{{{
           return;
         }
 
-        var pretty = JSON.stringify(result, null, 2);
-        $('#comp_log').html('<pre>' + escapeHtml(pretty) + '</pre>');
+        comp_log_show('raw', JSON.stringify(result, null, 2));
       },
       error: function(xhr) {
-        var detail = xhr && xhr.responseText ? xhr.responseText : 'Unknown error';
-        $('#comp_log').html('Repair failed: ' + escapeHtml(detail));
+        comp_log_show('repair_failed', xhr.responseText);
       }
     });
   });
@@ -616,7 +596,7 @@ function extract_ast_from_natural_language(naturalText, onSuccess, onError) { //
 
 function run_extract_attempt(attempts, index, onSuccess, onError) { //{{{
   if (index >= attempts.length) {
-    onError('Extract failed');
+    onError();
     return;
   }
 
@@ -713,8 +693,7 @@ function absolute_extract_url(endpoint) { //{{{
 } //}}}
 
 function displayComplianceMessages(yaml, options) { //{{{
-  var renderOptions = options || {};
-  var semanticMode = !!renderOptions.semantic;
+  var semanticMode = !!options.semantic;
   var messages = [];
   var parts = yaml.split(/\n---\s*\n/);
 
@@ -754,19 +733,20 @@ function displayComplianceMessages(yaml, options) { //{{{
     }
   }
 
+  var log = $('#comp_log').empty();
   if (messages.length === 0) {
-    $('#comp_log').html('<div>No messages found.</div>');
+    log.append(comp_log_part('empty'));
     return;
   }
 
-  var html = semanticMode ? '' : '<div>Pre-Tests</div>';
+  if (!semanticMode) {
+    log.append(comp_log_part('pretests'));
+  }
   for (var j = 0; j < messages.length; j++) {
     var msg = messages[j];
     var isHeader = /^Verifying Requirement R/.test(msg) || /^Requirement R/.test(msg);
-    var cls = isHeader ? '' : ' class="indent"';
-    html += '<div' + cls + '>' + $('<span>').text(msg).html() + '</div>';
+    log.append(comp_log_part(isHeader ? 'header' : 'message', msg));
   }
-  $('#comp_log').html(html);
 } //}}}
 
 function renderViolationMessages(result) { //{{{
@@ -774,32 +754,26 @@ function renderViolationMessages(result) { //{{{
     ? result.violations
     : [];
 
-  var html = '<div>Violations:</div>';
+  var log = $('#comp_log').empty().append(comp_log_part('violations'));
 
   if (violations.length === 0) {
-    html += '<div class="indent">None</div>';
-    $('#comp_log').html(html);
+    log.append(comp_log_part('none'));
     return;
   }
 
   for (var i = 0; i < violations.length; i++) {
     var violation = violations[i] || {};
-    var requirementId = violation.requirement_id || 'unknown';
 
-    html += '<div class="indent">' + escapeHtml(requirementId) + '</div>';
+    log.append(comp_log_part('violation', violation.requirement_id));
 
     var evidenceList = Array.isArray(violation.evidence)
       ? violation.evidence
       : [];
 
     for (var j = 0; j < evidenceList.length; j++) {
-      html += '<div class="indent indent-level-2">'
-        + escapeHtml(String(evidenceList[j]))
-        + '</div>';
+      log.append(comp_log_part('evidence', String(evidenceList[j])));
     }
   }
-
-  $('#comp_log').html(html);
 } //}}}
 
 function hasResolutionStrategies(result) { //{{{
@@ -812,41 +786,36 @@ function hasResolutionStrategies(result) { //{{{
 function renderResolutionStrategies(result) { //{{{
   var strategies = result.resolution_strategies;
 
-  if (!Array.isArray(strategies)) {
-    var pretty = JSON.stringify(result, null, 2);
-    $('#comp_log').html('<pre>' + escapeHtml(pretty) + '</pre>');
+  var log = $('#comp_log').empty();
+
+  if (!Array.isArray(strategies) || strategies.length === 0) {
+    log.append(comp_log_part('raw', JSON.stringify(result, null, 2)));
     return;
   }
 
-  var html = '';
-
   for (var i = 0; i < strategies.length; i++) {
     var strategy = strategies[i] || {};
-    var requirementId = strategy.requirement_id || 'unknown';
-    var changeDescription = strategy.change_description || strategy.resolution_strategy || 'N/A';
+    var requirementId = strategy.requirement_id;
+    var changeDescription = strategy.change_description || strategy.resolution_strategy;
     var riskValue = extractRiskValue(strategy.change_risk);
     var status = typeof strategy.status === 'string' ? strategy.status.toLowerCase() : '';
     var pstXml = typeof strategy.pst_xml === 'string' ? strategy.pst_xml : '';
 
-    html += '<div>Resolution ' + escapeHtml(requirementId) + ':</div>';
-    html += '<div class="indent">Repair Action: ' + escapeHtml(changeDescription) + '</div>';
-    html += '<div class="indent">Risk: ' + escapeHtml(riskValue) + '</div>';
+    log.append(comp_log_part('resolution', requirementId));
+    log.append(comp_log_part('action', changeDescription));
+    log.append(comp_log_part('risk', riskValue));
 
 	if (
 	  (status === 'success' || status === 'warning') &&
   	pstXml
 	) {
-      html += '<div class="indent">PST: ' + buildPstDownloadLink(pstXml, requirementId, i) + '</div>';
+      var pst = comp_log_part('pst');
+      setPstDownloadLink(pst.children('a'), pstXml, requirementId, i);
+      log.append(pst);
     } else {
-      html += '<div class="indent error">Error</div>';
+      log.append(comp_log_part('error'));
     }
   }
-
-  if (html === '') {
-    html = '<pre>' + escapeHtml(JSON.stringify(result, null, 2)) + '</pre>';
-  }
-
-  $('#comp_log').html(html);
 } //}}}
 
 function extractRiskValue(changeRisk) { //{{{
@@ -860,18 +829,29 @@ function extractRiskValue(changeRisk) { //{{{
     return changeRisk.trim();
   }
 
-  return 'N/A';
+  return '';
 } //}}}
 
-function buildPstDownloadLink(pstXml, requirementId, index) { //{{{
+function setPstDownloadLink(link, pstXml, requirementId, index) { //{{{
   var blob = new Blob([pstXml], { type: 'application/xml' });
-  var url = URL.createObjectURL(blob);
-  var fileName = 'resolution_' + requirementId + '_' + index + '.xml';
-  return '<a href="' + escapeHtml(url) + '" download="' + escapeHtml(fileName) + '">Download the PST</a>';
+  link.attr('href', URL.createObjectURL(blob));
+  link.attr('download', 'resolution_' + (requirementId ? requirementId + '_' : '') + index + '.xml');
 } //}}}
 
-function escapeHtml(value) { //{{{
-  return $('<span>').text(value == null ? '' : String(value)).html();
+function comp_log_part(name, text) { //{{{
+  var part = $(document.importNode(document.querySelector('#comp_log_parts').content.querySelector('[data-part="' + name + '"]'), true)).removeAttr('data-part');
+  if (text) {
+    if (part.children('span').length > 0) {
+      part.children('span').text(text);
+    } else {
+      part.text(text);
+    }
+  }
+  return part;
+} //}}}
+
+function comp_log_show(name, text) { //{{{
+  $('#comp_log').empty().append(comp_log_part(name, text));
 } //}}}
 
 function getCurrentProcessXml() { //{{{
