@@ -4,6 +4,7 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
     this.compact = true;
     this.elements.choose.illustrator.rotatelabel = true; // only the gateway, inherited by choose_exclusive/inclusive, not the alternatives
     this.lr = true;
+    this.label_rotation = 45;
     this.top_gap = 20.8; // space from the top of the svg to the first symbol, more than the default
     this.wellformed_pre_test = true;
     this.elements.alternative.illustrator.noindent = true;
