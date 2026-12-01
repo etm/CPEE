@@ -102,7 +102,7 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
     this.elements.loop_finish.illustrator.label = function(node) { //{{{
       var avg = $('> _probability_avg',$(node).children('_probability')).text();
       var lab = $(node).attr('condition');
-      var ret = [ ];
+      var ret = [ { column: 'ID', value: $(node).attr('eid') } ];
       if (lab != '') {
         ret.unshift( { column: 'Label', value: lab.replace(/data\./,'') } );
       }
@@ -115,12 +115,25 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
     }; //}}}
     this.elements.otherwise.illustrator.label = function(node) { //{{{
       var avg = $('> _probability_avg',$(node).children('_probability')).text();
-      return (avg == '' ? [] : [ { column: 'Average', value: avg + '%' } ]);
+      var ret = [ { column: 'ID', value: $(node).attr('eid') } ];
+      if (avg != '') {
+        ret.push({ column: 'Average', value: avg + '%' });
+      }
+      return ret;
+    }; //}}}
+    this.elements.choose.illustrator.label = function(node) { //{{{
+      return [ { column: 'Label', value: $(node).attr('label') }, { column: 'ID', value: $(node).attr('eid') } ];
+    }; //}}}
+    this.elements.parallel.illustrator.label = function(node) { //{{{
+      return [ { column: 'ID', value: $(node).attr('eid') } ];
+    }; //}}}
+    this.elements.parallel_branch.illustrator.label = function(node) { //{{{
+      return [ { column: 'ID', value: $(node).attr('eid') } ];
     }; //}}}
     this.elements.alternative.illustrator.label = function(node) { //{{{
       var avg = $('> _probability_avg',$(node).children('_probability')).text();
       var lab = $(node).attr('condition');
-      var ret = [ ];
+      var ret = [ { column: 'ID', value: $(node).attr('eid') } ];
       if (lab && lab != '') {
         ret.unshift( { column: 'Label', value: lab.replace(/data\./,'') } );
       }
@@ -139,7 +152,7 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
     this.elements.loop_head.illustrator.label = function(node) { //{{{
       var avg = $('> _probability_avg',$(node).children('_probability')).text();
       var lab = $(node).attr('condition');
-      var ret = [ ];
+      var ret = [ { column: 'ID', value: $(node).attr('eid') } ];
       if (lab != '') {
         ret.unshift( { column: 'Label', value: lab.replace(/data\./,'') } );
       }
