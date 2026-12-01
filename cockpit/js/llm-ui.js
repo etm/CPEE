@@ -56,7 +56,7 @@ class LLMUI { //{{{
     }
   }
   querying(llms,what) {
-    what = 'Agent ' + what;
+    what = llm_msg('agent',what);
     if (this.has_bubble_ui)  { set_bubble_ui(llms,what,'loading'); }
     else { querying_llm_ui(llms,what); }
   }
