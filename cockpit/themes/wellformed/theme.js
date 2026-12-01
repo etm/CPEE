@@ -2,7 +2,6 @@ WFAdaptorManifestation = class extends WFAdaptorManifestationBase {
   constructor(adaptor) {
     super(adaptor);
     this.compact = true;
-    this.rotated_labels = false;
     this.wellformed_pre_test = true;
     this.elements.loop.illustrator.resolve_symbol = function(node) {
       return 'loop_tail'; // pre_test loops look like post_test loops, but reversed

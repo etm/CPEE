@@ -764,8 +764,8 @@ function adaptor_init(url,theme,dslx) { //{{{
 
         columns = draw_extended_columns(graphrealization,max,labels,dimensions,striped);
 
-        // Add the last stripe
-        for (var i = 0; i < max.row; i++) {
+        // Add the last stripe (not for lr: its rows run to the right, the divs would only stack up below the graph)
+        for (var i = 0; !graphrealization.illustrator.lr && i < max.row; i++) {
           var ele = $('<div element-row="' + i + '" class="graphlast ' + (i % 2 == 0 ? 'odd' : 'even') + '" style="grid-column: ' + (columns+2) + '; grid-row: ' + (i+2) + '; height: ' + dimensions.stripe_height + 'px">&#032;</div>');
           graphrealization.illustrator.svg.label_container.append(ele);
         }
