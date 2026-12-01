@@ -7,11 +7,13 @@
   border-top: 0.5em solid white;
   border-bottom: 0.5em solid white;
   border-right: 0.5em solid white;
-  width: inherit;
+  width: 100%;
+  box-sizing: border-box;
   font-size: 0.9em;
 }
 #dat_history tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
-#dat_history td.fixed { padding-right: 1em; }
+#dat_history td.fixed, #dat_history td.long { padding-right: 1em; }
+#dat_history td.fixed { width: 1%; white-space: nowrap; }
 #dat_history button { font-size: 0.9em; }
 
 #dat_history:empty { display: none; }
