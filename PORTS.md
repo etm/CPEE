@@ -23,6 +23,7 @@ Sorted numerically.
 | 9317 | cpee-model-management (dashing) | `lib/cpee-model-management/dashing.rb`, autostarted, could use subsequent ports |
 | 9318 | cpee-history | |
 | 9326 | cpee-light | |
+| 9330 | cpee-log-error-console | |
 | 9339 | cpee-digital-twin-containers | |
 | 9350 | cpee-mqtt-op | |
 | 9351 | cpee-testing-framework | |
