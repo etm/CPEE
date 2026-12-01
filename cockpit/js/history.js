@@ -44,13 +44,21 @@ function history_list() { //{{{
         let tr = $('<tr></tr>');
         tr.append($("<td class='fixed'></td>").text(new Date(c.time).strftime('%Y-%m-%d, %H:%M:%S')));
         tr.append($("<td class='long'></td>").text(c.message));
-        tr.append($("<td class='fixed'></td>").append($('<button>load</button>').attr('title','load this version into the instance').on('click',function(){ history_load(c.uuid); })));
+        tr.append($("<td class='fixed'></td>").append($('<button>load</button>').attr('title','load this version into the instance').on('click',function(){ history_confirm(this,c.uuid); })));
         tab.append(tr);
       });
     },
     error: function() {
       history_unavailable();
     }
+  });
+} //}}}
+
+function history_confirm(target,commit) { //{{{
+  let dlg = cockpit_dialogue('history-load', target);
+  dlg.find('button').off('click.historyload').on('click.historyload', function(){
+    uidash_dialogue_close(dlg);
+    history_load(commit);
   });
 } //}}}
 
