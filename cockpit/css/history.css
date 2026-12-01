@@ -1,0 +1,21 @@
+#areahistory {
+  padding-left: 0.5em;
+}
+
+#dat_history {
+  border: 0 none;
+  border-top: 0.5em solid white;
+  border-bottom: 0.5em solid white;
+  border-right: 0.5em solid white;
+  width: inherit;
+  font-size: 0.9em;
+}
+#dat_history tr:nth-child(odd) { background-color: #e8e8e8; color: #333; }
+#dat_history td.fixed { padding-right: 1em; }
+#dat_history button { font-size: 1em; }
+
+#dat_history:empty { display: none; }
+div.history_text { padding-top: 0.5em; }
+#dat_history:not(:empty) ~ div.history_text { display: none; }
+#dat_history.unavailable ~ #history_empty { display: none; }
+#dat_history:not(.unavailable) ~ #history_unavailable { display: none; }

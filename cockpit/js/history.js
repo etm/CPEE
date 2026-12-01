@@ -40,11 +40,16 @@ function history_list() { //{{{
     success: function(res) {
       let tab = $('#dat_history');
       tab.empty().removeClass('unavailable');
-      (res.commits || []).forEach(function(c){
+      (res.commits || []).forEach(function(c,i){
         let tr = $('<tr></tr>');
-        tr.append($("<td class='fixed'></td>").text(new Date(c.time).strftime('%Y-%m-%d, %H:%M:%S')));
+        let date = new Date(c.time).strftime('%y-%m-%d %H:%M:%S');
+        tr.append($("<td class='fixed'></td>").text(date));
         tr.append($("<td class='long'></td>").text(c.message));
-        tr.append($("<td class='fixed'></td>").append($('<button>load</button>').attr('title','load this version into the instance').on('click',function(){ history_confirm(this,c.uuid); })));
+        if (i == 0) {
+          tr.append($("<td class='fixed'></td>"));
+        } else {
+          tr.append($("<td class='fixed'></td>").append($('<button>load</button>').attr('title','load this version into the instance').on('click',function(){ history_confirm(this,c.uuid,date); })));
+        }
         tab.append(tr);
       });
     },
@@ -54,15 +59,15 @@ function history_list() { //{{{
   });
 } //}}}
 
-function history_confirm(target,commit) { //{{{
+function history_confirm(target,commit,date) { //{{{
   let dlg = cockpit_dialogue('history-load', target);
   dlg.find('button').off('click.historyload').on('click.historyload', function(){
     uidash_dialogue_close(dlg);
-    history_load(commit);
+    history_load(commit,date);
   });
 } //}}}
 
-function history_load(commit) { //{{{
+function history_load(commit,date) { //{{{
   if (loading) return;
   loading = true;
   $.ajax({
@@ -74,6 +79,7 @@ function history_load(commit) { //{{{
       save['dsl'] = null;
       details_leave(false);
       $('#dat_details').empty();
+      $('testset > description > *',res).first().attr('change','promoted from ' + date);
       set_testset(res,false);
     },
     error: report_failure,
