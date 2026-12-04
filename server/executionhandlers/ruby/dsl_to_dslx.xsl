@@ -93,7 +93,7 @@
       <xsl:if test="@label">
         <xsl:text>, { </xsl:text>
           <xsl:text>:label => "</xsl:text>
-            <xsl:value-of select="@label"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(@label,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
           <xsl:text>", </xsl:text>
           <xsl:apply-templates select="d:annotations" mode="annotations"/>
         <xsl:text> }</xsl:text>
@@ -153,7 +153,7 @@
       <xsl:text>wait_for_signal :</xsl:text>
       <xsl:value-of select="@id"/>
       <xsl:text>, "</xsl:text>
-      <xsl:value-of select="str:replace(str:replace(d:label/text(),'\','\\'),'&quot;','\&quot;')"/>
+      <xsl:value-of select="str:replace(str:replace(str:replace(d:label/text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
       <xsl:text>"</xsl:text>
       <xsl:call-template name="print-newline"/>
     </xsl:if>
@@ -247,38 +247,20 @@
         </xsl:otherwise>
       </xsl:choose>
       <xsl:if test="@mode='pre_test'">
-        <xsl:choose>
-          <xsl:when test="@language='application/x-ruby'">
-            <xsl:text>, pre_test{</xsl:text>
-            <xsl:value-of select="@condition"/>
-            <xsl:text>} </xsl:text>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:text>, pre_test("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;')"/>
-            <xsl:text>")</xsl:text>
-          </xsl:otherwise>
-        </xsl:choose>
+        <xsl:text>, pre_test("</xsl:text>
+        <xsl:value-of select="str:replace(str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
+        <xsl:text>")</xsl:text>
       </xsl:if>
       <xsl:if test="@mode='post_test'">
-        <xsl:choose>
-          <xsl:when test="@language='application/x-ruby'">
-            <xsl:text>, post_test{</xsl:text>
-            <xsl:value-of select="@condition"/>
-            <xsl:text>} </xsl:text>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:text>, post_test("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;')"/>
-            <xsl:text>")</xsl:text>
-          </xsl:otherwise>
-        </xsl:choose>
+        <xsl:text>, post_test("</xsl:text>
+        <xsl:value-of select="str:replace(str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
+        <xsl:text>")</xsl:text>
       </xsl:if>
       <xsl:for-each select="@*[not(name()='language' or name()='mode' or (local-name()='alt_id' and namespace-uri()='http://cpee.org/ns/annotation/1.0') or name()='condition' or name()='svg-label')]">
         <xsl:text>, :</xsl:text>
         <xsl:value-of select="name(.)"/>
         <xsl:text> => "</xsl:text>
-        <xsl:value-of select="."/>
+        <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
         <xsl:text>"</xsl:text>
       </xsl:for-each>
       <xsl:text> do</xsl:text>
@@ -477,23 +459,14 @@
         </xsl:for-each>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:choose>
-      <xsl:when test="@language='application/x-ruby'">
-        <xsl:text>, test{</xsl:text>
-        <xsl:value-of select="@condition"/>
-        <xsl:text>}</xsl:text>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:text>, test("</xsl:text>
-        <xsl:value-of select="str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;')"/>
-        <xsl:text>")</xsl:text>
-      </xsl:otherwise>
-    </xsl:choose>
+    <xsl:text>, test("</xsl:text>
+    <xsl:value-of select="str:replace(str:replace(str:replace(@condition,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
+    <xsl:text>")</xsl:text>
     <xsl:for-each select="@*[not(name()='language' or name()='condition' or name()='svg-label')]">
       <xsl:text>, :</xsl:text>
       <xsl:value-of select="name(.)"/>
       <xsl:text> => "</xsl:text>
-      <xsl:value-of select="."/>
+      <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
       <xsl:text>"</xsl:text>
     </xsl:for-each>
     <xsl:text> do</xsl:text>
@@ -540,7 +513,7 @@
         <xsl:text>:</xsl:text>
         <xsl:value-of select="name(.)"/>
         <xsl:text> => "</xsl:text>
-        <xsl:value-of select="."/>
+        <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
         <xsl:text>"</xsl:text>
       </xsl:for-each>
       <xsl:text> do</xsl:text>
@@ -609,7 +582,7 @@
     <xsl:text>:</xsl:text>
     <xsl:value-of select="name()"/>
     <xsl:text> =&gt; "</xsl:text>
-    <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+    <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
     <xsl:text>"</xsl:text>
   </xsl:template>
   <xsl:template match="d:method" mode="parameter">
@@ -619,11 +592,11 @@
       <xsl:text> =&gt; </xsl:text>
       <xsl:choose>
         <xsl:when test="substring(text(),1,1) = ':'">
-          <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+          <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:text>:</xsl:text>
-          <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+          <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
@@ -683,12 +656,12 @@
         <xsl:choose>
           <xsl:when test="substring(text(),1,1) = '!'">
             <xsl:text>🠊("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>")</xsl:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:text>"</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>"</xsl:text>
           </xsl:otherwise>
         </xsl:choose>
@@ -714,12 +687,12 @@
         <xsl:choose>
           <xsl:when test="substring(text(),1,1) = '!'">
             <xsl:text>🠊("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>")</xsl:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:text>"</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>"</xsl:text>
           </xsl:otherwise>
         </xsl:choose>
@@ -745,12 +718,12 @@
         <xsl:choose>
           <xsl:when test="substring(text(),1,1) = '!'">
             <xsl:text>🠊("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(substring(text(),2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>")</xsl:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:text>"</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>"</xsl:text>
           </xsl:otherwise>
         </xsl:choose>
@@ -820,7 +793,7 @@
             </xsl:when>
             <xsl:otherwise>
               <xsl:text>"</xsl:text>
-              <xsl:value-of select="str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;')"/>
+              <xsl:value-of select="str:replace(str:replace(str:replace(text(),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
               <xsl:text>"</xsl:text>
             </xsl:otherwise>
           </xsl:choose>
@@ -831,7 +804,7 @@
         <xsl:text>, :</xsl:text>
         <xsl:value-of select="name()"/>
         <xsl:text> =&gt; "</xsl:text>
-        <xsl:value-of select="string(.)"/>
+        <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
         <xsl:text>"</xsl:text>
       </xsl:for-each>
       <xsl:text>)</xsl:text>
@@ -850,7 +823,15 @@
     <xsl:param name="myspace"/>
     <xsl:if test="text()">
       <xsl:for-each select="str:tokenize(text(), '&#x0A;')">
-        <xsl:value-of select="concat('&#x0A;',concat(str:padding($myspace+$myspacemultiplier+$myspacemultiplier),str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')))" />
+        <xsl:value-of select="concat('&#x0A;',str:padding($myspace+$myspacemultiplier+$myspacemultiplier))" />
+        <xsl:choose>
+          <xsl:when test="normalize-space(.)='END'">
+            <xsl:text>\x45ND</xsl:text>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:call-template name="print-newline"/>
       <xsl:call-template name="print-space">
@@ -865,21 +846,17 @@
   <xsl:template name="print-mcontent">
     <xsl:param name="myspace"/>
     <xsl:if test="d:code/text()">
-      <xsl:choose>
-        <xsl:when test="@language='application/x-ruby'">
-          <xsl:text> do </xsl:text>
-          <xsl:if test="@output">
-            <xsl:text>|</xsl:text>
-            <xsl:value-of select="@output"/>
-            <xsl:text>|</xsl:text>
-          </xsl:if>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:text>, &lt;&lt;-END</xsl:text>
-        </xsl:otherwise>
-      </xsl:choose>
+      <xsl:text>, &lt;&lt;-END</xsl:text>
       <xsl:for-each select="str:tokenize(d:code/text(), '&#x0A;')">
-        <xsl:value-of select="concat('&#x0A;',concat(str:padding($myspace+$myspacemultiplier+$myspacemultiplier),str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')))" />
+        <xsl:value-of select="concat('&#x0A;',str:padding($myspace+$myspacemultiplier+$myspacemultiplier))" />
+        <xsl:choose>
+          <xsl:when test="normalize-space(.)='END'">
+            <xsl:text>\x45ND</xsl:text>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="str:replace(str:replace(str:replace(string(.),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:call-template name="print-newline"/>
       <xsl:call-template name="print-space">
@@ -888,14 +865,7 @@
           <xsl:value-of select="$myspace+$myspacemultiplier"/>
         </xsl:with-param>
       </xsl:call-template>
-      <xsl:choose>
-        <xsl:when test="@language='application/x-ruby'">
-          <xsl:text>end</xsl:text>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:text>END</xsl:text>
-        </xsl:otherwise>
-      </xsl:choose>
+      <xsl:text>END</xsl:text>
     </xsl:if>
   </xsl:template>
   <xsl:template name="print-space">
@@ -974,12 +944,12 @@
                 <xsl:choose>
                   <xsl:when test="substring(.,1,1) = '!'">
                     <xsl:text>🠊("</xsl:text>
-                    <xsl:value-of select="str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;')"/>
+                    <xsl:value-of select="str:replace(str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
                     <xsl:text>")</xsl:text>
                   </xsl:when>
                   <xsl:otherwise>
                     <xsl:text>"</xsl:text>
-                    <xsl:value-of select="str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;')"/>
+                    <xsl:value-of select="str:replace(str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
                     <xsl:text>"</xsl:text>
                   </xsl:otherwise>
                 </xsl:choose>
@@ -999,11 +969,11 @@
                 <xsl:choose>
                   <xsl:when test="substring(.,1,1) = '!'">
                     <xsl:text>>🠊("</xsl:text>
-                    <xsl:value-of select="str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;')"/>
+                    <xsl:value-of select="str:replace(str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
                     <xsl:text>")</xsl:text>
                   </xsl:when>
                   <xsl:otherwise>
-                    <xsl:value-of select="str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;')"/>
+                    <xsl:value-of select="str:replace(str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
                   </xsl:otherwise>
                 </xsl:choose>
                 <xsl:text>"</xsl:text>
@@ -1033,11 +1003,11 @@
           <xsl:choose>
             <xsl:when test="substring(.,1,1) = '!'">
               <xsl:text>>🠊("</xsl:text>
-              <xsl:value-of select="str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;')"/>
+              <xsl:value-of select="str:replace(str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
               <xsl:text>")</xsl:text>
             </xsl:when>
             <xsl:otherwise>
-              <xsl:value-of select="str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;')"/>
+              <xsl:value-of select="str:replace(str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             </xsl:otherwise>
           </xsl:choose>
           <xsl:text>"</xsl:text>
@@ -1061,11 +1031,11 @@
         <xsl:choose>
           <xsl:when test="substring(.,1,1) = '!'">
             <xsl:text>>🠊("</xsl:text>
-            <xsl:value-of select="str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(substring(.,2),'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
             <xsl:text>")</xsl:text>
           </xsl:when>
           <xsl:otherwise>
-            <xsl:value-of select="str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;')"/>
+            <xsl:value-of select="str:replace(str:replace(str:replace(.,'\','\\'),'&quot;','\&quot;'),'#','\#')"/>
           </xsl:otherwise>
         </xsl:choose>
         <xsl:text>"</xsl:text>

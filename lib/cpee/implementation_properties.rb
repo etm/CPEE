@@ -385,7 +385,11 @@ module CPEE
       end
     end #}}}
     class PutExecutionHandler < Riddl::Implementation #{{{
+      def self::known?(hw)
+        CPEE::ExecutionHandler.constants.include?(hw.capitalize.to_sym)
+      end
       def self::set(id,opts,hw,transform=true)
+        return unless known?(hw)
         CPEE::Persistence::set_item(id,opts,'executionhandler',:executionhandler => hw)
         if transform
           desc = CPEE::Persistence::extract_item(id,opts,'description')
@@ -408,6 +412,8 @@ module CPEE
           @status = 423
         elsif opts[:statemachine].final? id
           @status = 410
+        elsif !PutExecutionHandler::known?(@p[0].value)
+          @status = 422
         else
           PutExecutionHandler::set(id,opts,@p[0].value)
         end

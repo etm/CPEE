@@ -100,6 +100,7 @@ module CPEE
 
     ### for remote deployment (attribute remote)
     opts[:ssh_key]                    ||= '~/.ssh/dist.key'
+    opts[:remotes]                    ||= []
 
     CPEE::redis_connect opts, 'Server Main'
 
@@ -127,9 +128,11 @@ module CPEE
 
     Proc.new do
       Dir[File.join(opts[:global_executionhandlers],'*','execution.rb')].each do |h|
+        next if File.exist?(File.join(File.dirname(h),'.lock'))
         require h
       end unless opts[:global_executionhandlers].nil? || opts[:global_executionhandlers].strip == ''
       Dir[File.join(opts[:executionhandlers],'*','execution.rb')].each do |h|
+        next if File.exist?(File.join(File.dirname(h),'.lock'))
         require h
       end unless opts[:executionhandlers].nil? || opts[:executionhandlers].strip == ''
       CPEE::Message::set_workers(opts[:workers])
@@ -284,9 +287,11 @@ module CPEE
       doc = XML::Smart::string('<handlers/>')
       list = []
       Dir[File.join(opts[:global_executionhandlers],'*','execution.rb')].each do |h|
+        next if File.exist?(File.join(File.dirname(h),'.lock'))
         list << File.basename(File.dirname(h))
       end unless opts[:global_executionhandlers].nil? || opts[:global_executionhandlers].strip == ''
       Dir[File.join(opts[:executionhandlers],'*','execution.rb')].each do |h|
+        next if File.exist?(File.join(File.dirname(h),'.lock'))
         list << File.basename(File.dirname(h))
       end unless opts[:executionhandlers].nil? || opts[:executionhandlers].strip == ''
       list.uniq.each do |e|
