@@ -308,7 +308,6 @@ function set_cpee_model(cpee_xml) { //{{{
   if (root.childElementCount === 0) {
     root.textContent = '';
   }
-  root.setAttribute('dir', save['graph_adaptor'] && save['graph_adaptor'].illustrator.lr ? 'lr' : 'td'); // layout direction of the theme
   root.setAttribute('change', diff_summary(save['dslx'], root));
   cpee_xml = new XMLSerializer().serializeToString(root);
 

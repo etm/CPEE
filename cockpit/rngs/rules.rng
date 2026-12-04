@@ -4,39 +4,44 @@
       <element name='rule_id' rngui:label='Rule ID'>
         <data type="string" rngui:label="value"/>
       </element>
+      <element name='semantics' rngui:label='Semantics'>
+        <text rngui:label="textual description of the rule"/>
+      </element>
       <optional>
         <element name='interval' rngui:label='Interval ID'>
           <data type="string" rngui:label="value"/>
         </element>
       </optional>
-      <optional>
-        <element name='trigger' rngui:label='Trigger'>
-          <text rngui:label="event, data, endpoints, trace, instance_count, instance_open_count"/>
-        </element>
-      </optional>
-      <optional>
-        <element name='condition' rngui:label='Condition'>
-          <text rngui:label="event, data, endpoints, trace, instance_count, instance_open_count"/>
-        </element>
-      </optional>
-      <element name='state' rngui:label='State'>
-        <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
-      </element>
-      <optional>
-        <element name='termination' rngui:label='Termination'>
+      <group rngui:header='Rule Details' rngui:fold='closed'>
+        <optional>
+          <element name='trigger' rngui:label='Trigger'>
+            <text rngui:label="event, data, endpoints, trace, instance_count, instance_open_count"/>
+          </element>
+        </optional>
+        <optional>
+          <element name='condition' rngui:label='Condition'>
+            <text rngui:label="event, data, endpoints, trace, instance_count, instance_open_count"/>
+          </element>
+        </optional>
+        <element name='state' rngui:label='State'>
           <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
         </element>
-      </optional>
-      <optional>
-        <element name='action_sat' rngui:label='Satisfaction'>
-          <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
-        </element>
-      </optional>
-      <optional>
-        <element name='action_viol' rngui:label='Compensation'>
-          <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
-        </element>
-      </optional>
+        <optional>
+          <element name='termination' rngui:label='Termination'>
+            <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
+          </element>
+        </optional>
+        <optional>
+          <element name='action_sat' rngui:label='Satisfaction'>
+            <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
+          </element>
+        </optional>
+        <optional>
+          <element name='action_viol' rngui:label='Compensation'>
+            <text rngui:label="event, data, endpoints, trace, trigger_e, initialized_ts, interval, state, scratch_pad"/>
+          </element>
+        </optional>
+      </group>
     </element>
   </zeroOrMore>
 </element>

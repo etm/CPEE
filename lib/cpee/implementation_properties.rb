@@ -427,6 +427,13 @@ module CPEE
       end
     end #}}}
     class PatchItems < Riddl::Implementation #{{{
+      def self::set_list(id,opts,item,values,diff=false,delete=false,deletions=[])
+        # the description (e.g. bpmn) is laid out in the direction of the theme, so it has to follow
+        old = CPEE::Persistence::extract_item(id,opts,'attributes/theme_direction')
+        new = diff || values.has_key?('theme_direction') ? values['theme_direction'] : old
+        CPEE::Persistence::set_list(id,opts,item,values,diff,delete,deletions)
+        PutTransformation::direction_changed(id,opts) if item == 'attributes' && new != old
+      end
       def self::set_hash(item, id, opts, val)
         CPEE::Persistence::set_list(id,opts,item,val)
       end
@@ -435,7 +442,7 @@ module CPEE
         val = doc.find("/*/*").map do |ele|
           [ele.qname.name, ele.text]
         end.to_h
-        CPEE::Persistence::set_list(id,opts,item,val)
+        PatchItems::set_list(id,opts,item,val)
       end
 
       def response
@@ -463,7 +470,7 @@ module CPEE
         doc.find("/*/*").each do |ele|
           val[ele.qname.name] = ele.text unless val.has_key?(ele.qname.name)
         end
-        CPEE::Persistence::set_list(id,opts,item,val,true,true)
+        PatchItems::set_list(id,opts,item,val,true,true)
       end
 
       def response
@@ -500,7 +507,7 @@ module CPEE
               [ele.qname.name, ele.text]
             end.to_h
             if not CPEE::Persistence::extract_item(id,opts,File.join(@r.first,val.keys.first))
-              CPEE::Persistence::set_list(id,opts,item,val)
+              PatchItems::set_list(id,opts,item,val)
               Riddl::Parameter::Simple.new('id',val.keys.first)
             else
               @status= 409
@@ -531,7 +538,7 @@ module CPEE
         opts = @a[2]
         val = { @r.last => @p[0].value }
         if CPEE::Persistence::extract_item(id,opts,@r.join('/'))
-          CPEE::Persistence::set_list(id,opts,item,val)
+          PatchItems::set_list(id,opts,item,val)
         else
           @status = 404
         end
@@ -550,7 +557,7 @@ module CPEE
           @status = 410
         else
           if CPEE::Persistence::extract_item(id,opts,@r.join('/'))
-            CPEE::Persistence::set_list(id,opts,item,val,false,true,val.keys)
+            PatchItems::set_list(id,opts,item,val,false,true,val.keys)
           else
             @status = 404
           end
@@ -861,13 +868,23 @@ module CPEE
         end
       end #}}}
 
+      def self::with_direction(dslx,dir) #{{{
+        # only for the transformation service, the direction is not part of the stored dslx
+        return dslx unless %w{td lr}.include?(dir)
+        doc = XML::Smart::string(dslx)
+        doc.root.attributes['dir'] = dir
+        doc.to_s
+      end #}}}
+
       def self::backtransform_async(id,opts,dslx,tdslx,tdslxtype) #{{{
         change_uuid = Digest::SHA1.hexdigest(dslx)
         Thread.new do
+          CPEE::Persistence::wait(opts) # attributes might have been set just before, e.g. by a testset
           attrs = CPEE::Persistence::extract_list(id,opts,'attributes').to_h
           begin
-            description = PutDescription::backtransform(dslx,dslx,tdslx,tdslxtype)
-            unless description.nil?
+            description = PutDescription::backtransform(dslx,PutDescription::with_direction(dslx,attrs['theme_direction']),tdslx,tdslxtype)
+            # when the direction changed in the meantime, direction_changed brings the right one
+            unless description.nil? || attrs['theme_direction'] != CPEE::Persistence::extract_item(id,opts,'attributes/theme_direction')
               CPEE::Message::send(:event,'description/sync',File.join(opts[:url],'/'),id,attrs['uuid'],attrs['info'],{ :change_uuid => change_uuid, :description => description },opts[:redis])
             end
           rescue => e # description stays as it is
@@ -1034,6 +1051,11 @@ module CPEE
           :change_pending => backtrans && changed && tdslxtype == 'rest' && !dslx.nil? # description follows with description/sync
         )
         PutTransformation::backtransform(id,opts,tdslx,tdslxtype) if backtrans && changed
+      end
+      def self::direction_changed(id,opts)
+        return unless PutTransformation::stored_dslx(id,opts)[0] == 'rest'
+        CPEE::Persistence::wait(opts) # the dslx might have been set just before
+        PutTransformation::backtransform(id,opts,CPEE::Persistence::extract_item(id,opts,'transformation/dslx'),'rest')
       end
       def self::backtransform(id,opts,tdslx,tdslxtype)
         # the description has to follow the new transformation. the new values are passed
