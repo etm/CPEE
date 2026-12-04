@@ -1053,9 +1053,25 @@ module CPEE
         PutTransformation::backtransform(id,opts,tdslx,tdslxtype) if backtrans && changed
       end
       def self::direction_changed(id,opts)
-        return unless PutTransformation::stored_dslx(id,opts)[0] == 'rest'
         CPEE::Persistence::wait(opts) # the dslx might have been set just before
-        PutTransformation::backtransform(id,opts,CPEE::Persistence::extract_item(id,opts,'transformation/dslx'),'rest')
+        tdslxtype, tdslxext = PutTransformation::stored_dslx(id,opts)
+        item = Proc.new { |i| CPEE::Persistence::extract_item(id,opts,i).to_s }
+        return if tdslxtype != 'rest' || item.call('transformation/dslx').empty? || item.call('dslx').empty?
+        # same transformation, but tells everybody that the description is outdated until description/sync
+        CPEE::Persistence::set_item(id,opts,'transformation',
+          :description => item.call('transformation/description'),
+          :description_type => item.call('transformation/description/@type'),
+          :dataelements => item.call('transformation/dataelements'),
+          :dataelements_type => item.call('transformation/dataelements/@type'),
+          :endpoints => item.call('transformation/endpoints'),
+          :endpoints_type => item.call('transformation/endpoints/@type'),
+          :dslx => item.call('transformation/dslx'),
+          :dslx_type => tdslxtype,
+          :dslx_extension => tdslxext,
+          :change_uuid => Digest::SHA1.hexdigest(item.call('dslx')),
+          :change_pending => true
+        )
+        PutTransformation::backtransform(id,opts,item.call('transformation/dslx'),tdslxtype)
       end
       def self::backtransform(id,opts,tdslx,tdslxtype)
         # the description has to follow the new transformation. the new values are passed
