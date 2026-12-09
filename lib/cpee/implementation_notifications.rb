@@ -20,12 +20,12 @@ module CPEE
 
     def self::implementation(id,opts)
       Proc.new do
-        if CPEE::Persistence::exists?(id,opts)
-          on resource "notifications" do
+        on resource "notifications" do
+          on resource "topics" do
+            run CPEE::Notifications::Topics, opts if get
+          end
+          if CPEE::Persistence::exists?(id,opts)
             run CPEE::Notifications::Overview if get
-            on resource "topics" do
-              run CPEE::Notifications::Topics, opts if get
-            end
             on resource "subscriptions" do
               run CPEE::Notifications::Subscriptions, id, opts if get
               run CPEE::Notifications::CreateSubscription, id, opts if post 'create_subscription'
@@ -39,8 +39,6 @@ module CPEE
               end
             end
           end
-        else
-          run CPEE::FAIL
         end
       end
     end

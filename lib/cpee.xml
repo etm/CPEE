@@ -40,6 +40,9 @@
       <layer name="notifications">
         <apply-to>/\d+</apply-to>
       </layer>
+      <layer name="notifications" select="/notifications/topics">
+        <apply-to>/topics</apply-to>
+      </layer>
     </tile>
   </facade>
 </declaration>
