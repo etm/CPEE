@@ -62,18 +62,6 @@ module CPEE
         end
         iopts[:attributes] = attributes
         iopts[:documents] = documents
-        iopts[:votes] = {}
-        CPEE::Persistence::extract_handlers(id,opts).each do |de|
-          if de[1] && de[1]&.empty?.!
-            CPEE::Persistence::extract_handler(id,opts,de[0]).each do |ele|
-              topic, type, name = ele.split('/')
-              if type == 'vote'
-                iopts[:votes][ele] ||= []
-                iopts[:votes][ele] << de[0]
-              end
-            end
-          end
-        end
 
         File.open(File.join(opts[:instances],id.to_s,File.basename(self::BACKEND_OPTS)),'w') do |f|
           YAML::dump(iopts,f)

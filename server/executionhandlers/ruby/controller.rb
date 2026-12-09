@@ -176,7 +176,7 @@ class Controller
     handler = File.join(topic,'vote',name)
     pending = []
 
-    @opts[:votes][handler]&.each do |client|
+    @redis.smembers("instance:#{@id}/handlers/#{handler}").each do |client|
       pending << content.merge(:key => SecureRandom.hex(16), :attributes => attributes, :subscription => client)
     end
     votes = pending.map { |c| c[:key] }
