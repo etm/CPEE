@@ -316,6 +316,7 @@ function create_instance_from(base,url,exec) {// {{{
           monitor_instance(iu,$("body").attr('current-resources'),false,exec);
         },
         error: function(a,b,c) {
+          uidash_activate_tab("#tabnew");
           cockpit_dialogue('no-cpee', 'button[name=base]');
         }
       });
@@ -361,6 +362,7 @@ function create_instance_exec(base,name,info,load,exec) {// {{{
       }
     },
     error: function(a,b,c) {
+      uidash_activate_tab("#tabnew");
       cockpit_dialogue('no-cpee', 'button[name=base]');
     }
   });

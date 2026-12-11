@@ -262,16 +262,16 @@
     </ui-rest>
 
     <div id="dialogue_anchor"></div>
-    <ui-dialogue class="config">
+    <ui-dialogue class="config" data-background="important">
       <p>The configuration could not be loaded. Please fix your config.json.</p>
     </ui-dialogue>
     <ui-dialogue class="instantiate-url">
       <p>Instantiation needs a URL (http:// or https://).</p>
     </ui-dialogue>
-    <ui-dialogue class="no-cpee">
+    <ui-dialogue class="no-cpee" data-background="important">
       <p>No CPEE running.</p>
     </ui-dialogue>
-    <ui-dialogue class="no-instance" data-positions="top-left">
+    <ui-dialogue class="no-instance" data-positions="top-left" data-background="important">
       <p>This ain't no CPEE instance.</p>
     </ui-dialogue>
     <ui-dialogue class="instance-info">
@@ -279,7 +279,7 @@
       <p><input type="text" name="info" required pattern=".*\S.*" placeholder="Instance info"/></p>
       <button>create</button>
     </ui-dialogue>
-    <ui-dialogue class="save-failed">
+    <ui-dialogue class="save-failed" data-background="important">
       <p>File was moved or deleted. Save testset to disk.</p>
     </ui-dialogue>
 
