@@ -849,7 +849,7 @@ function monitor_instance_dsl() {// {{{
     success: function(res){
       if (res != save['dsl']) {
         save['dsl'] = res;
-        var ctv = $("#areadsl");
+        var ctv = $("#areadsl, #text_dsl");
         ctv.empty();
 
         res = format_code(res,false,true);

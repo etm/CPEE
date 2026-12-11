@@ -2,6 +2,43 @@
   min-width: 30em !important;
 }
 
+#areatext {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#text_params {
+  flex: 0 0 auto;
+  padding: 1em 1em 0.5em 1em;
+}
+#text_dsl, #text_content {
+  flex: 1 1 auto;
+  overflow: auto;
+}
+#text_dsl div {
+  padding: 0 1em;
+}
+#text_dsl div:last-child {
+  padding-bottom: 1em;
+}
+#text_content {
+  margin: 0;
+  padding: 0 1em 1em 1em;
+  font-family: monospace;
+  font-size: 1.3em;
+  white-space: pre-wrap;
+  user-select: text;
+}
+#text_content.error {
+  background-color: var(--wfadaptor-selected);
+}
+#text_content.loading::after {
+  display: inline-block;
+  animation: dotty steps(1,end) 1s infinite;
+  content: '';
+}
+
 #status {
   flex: 1 1 auto;
   padding: 0.2em 0.5em;

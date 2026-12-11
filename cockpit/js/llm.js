@@ -257,52 +257,6 @@ function call_llm_service_validation(model,llm) { //{{{
   return def.promise();
 } //}}}
 
-function call_llm_text_service(prompt,llms,action,interaction) { //{{{
-  let myllm = llms.find(":selected").val();
-  if (myllm === undefined){ myllm = default_llm; }
-  const info = save.attributes_raw.info;
-  const formData = new FormData();
-  const first = new Blob([save['dslx']], { type: "text/xml" });
-  formData.append("rpst_xml", first);
-  const second = myllm;
-  formData.append("llm", second);
-
-  jQuery.ajax({
-    url: $('body').attr('current-llm-service') + '/text/llm/',
-    data: formData,
-    cache: false,
-    contentType: false,
-    processData: false,
-    method: 'POST',
-    success: function(data, stat, xhr){
-      let tokens = used_tokens(xhr);
-      if (action=="show"){
-        add_prompt(prompt,data["output_text"]);
-      } else if (action=="file") {
-        $('#savetext').attr('download', info + '.txt');
-        const encodedText = encodeURIComponent(data["output_text"]);
-        const dataUri = "data:text/plain;charset=utf-8," + encodedText;
-        const link = document.getElementById("savetext");
-        link.href = dataUri;
-        link.click();
-      };
-      ui.success(llms,with_tokens(data.status,tokens));
-      send_expositions(interaction,[
-        [{ 'type': 'LLM Text', 'lifecycle': 'result', 'artefact': 'Tokens', 'llm': myllm }, JSON.stringify(tokens)],
-        [{ 'type': 'LLM Text', 'lifecycle': 'result', 'artefact': 'Message', 'llm': myllm }, data.status]
-      ]);
-    },
-    error:  function(xhr, stat, data) {
-      let tokens = used_tokens(xhr);
-      ui.error(llms,with_tokens(xhr_error(xhr),tokens));
-      send_expositions(interaction,[
-        [{ 'type': 'LLM Text', 'lifecycle': 'failed', 'artefact': 'Tokens', 'llm': myllm }, JSON.stringify(tokens)],
-        [{ 'type': 'LLM Text', 'lifecycle': 'failed', 'artefact': 'Message', 'llm': myllm }, xhr_error(xhr)]
-      ]);
-    }
-  });
-} //}}}
-
 function set_cpee_model(cpee_xml) { //{{{
   let root = $X(cpee_xml).get(0);
   if (root.childElementCount === 0) {
@@ -348,10 +302,6 @@ function empty_model(){ //{{{
   send_expositions(create_interaction_uuid(),[[{ 'type': 'Reset', 'lifecycle': 'result', 'artefact': 'Message' },'Everything empty.']]);
   set_cpee_model('<description xmlns="http://cpee.org/ns/description/1.0" xmlns:a="http://cpee.org/ns/annotation/1.0"/>');
   $('#dat_details').empty();
-} //}}}
-
-function load_last_model_before_generation() { //{{{
-  return set_cpee_model(last_model_before_generation === undefined ? save['dslx'] : last_model_before_generation);
 } //}}}
 
 function load_file_content(files) { //{{{
@@ -546,37 +496,6 @@ $(document).ready(async function() { //{{{
     ui.clean();
     empty_model();
   });
-  $(document).on('click','#generate_itext_button',function(e){
-    ui.clean();
-    ui.querying($('#llms'),llm_msg('thinking'));
-    let interaction = create_interaction_uuid();
-    send_expositions(interaction,[[{ 'type': 'LLM Text', 'lifecycle': 'start', 'artefact': 'Message', 'llm': $('#llms').find(":selected").val() || default_llm }, 'Create text description of the CPEE-Tree (file)']]);
-    call_llm_text_service($('#prompt'),$('#llms'),'file',interaction);
-  });
-  $(document).on('click','#generate_text_button',function(e){
-    ui.clean();
-    ui.querying($('#llms'),llm_msg('thinking'));
-    let interaction = create_interaction_uuid();
-    send_expositions(interaction,[[{ 'type': 'LLM Text', 'lifecycle': 'start', 'artefact': 'Message', 'llm': $('#llms').find(":selected").val() || default_llm }, 'Create text description of the CPEE-Tree (prompt)']]);
-    call_llm_text_service($('#prompt'),$('#llms'),'show',interaction);
-  });
-  $(document).on('click','#prompt_undo_button',function(e){
-    ui.clean();
-    ui.input($('#llms'),llm_msg('undo'));
-    ui.querying($('#llms'),llm_msg('thinking'));
-    let interaction = create_interaction_uuid();
-    send_expositions(interaction,[[{ 'type': 'Undo', 'lifecycle': 'start', 'artefact': 'Message' }, 'Restore previous CPEE-Tree']]);
-    load_last_model_before_generation().done(() => {
-      ui.success($('#llms'),llm_msg('restored'));
-      send_expositions(interaction,[[{ 'type': 'Undo', 'lifecycle': 'result', 'artefact': 'Message' }, 'Previous CPEE-Tree restored.']]);
-    }).fail((xhr) => {
-      ui.error($('#llms'),xhr_error(xhr));
-      send_expositions(interaction,[[{ 'type': 'Undo', 'lifecycle': 'failed', 'artefact': 'Message' }, xhr_error(xhr)]]);
-    });
-  });
-  $(document).on('click','#prompt_attach_button',function(e){
-    document.getElementById('loadtxt').click();
-  });
   $(document).on('click','#prompt_prop_button',function(e){
     var menu = new CustomMenu(e);
 
@@ -617,10 +536,6 @@ $(document).ready(async function() { //{{{
     }
 
     menu.contextmenu(res);
-  });
-  $("#loadtxt").change(function(e){
-    let files = document.getElementById('loadtxt').files;
-    load_file_content(files);
   });
   $(document).on('paste','#prompt',function(e){
     e.preventDefault();

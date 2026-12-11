@@ -161,7 +161,7 @@
       <ui-tabbar>
         <ui-before                                                 ></ui-before>
         <ui-tab class=""         data-tab="details" id="tabdetails">Graph</ui-tab>
-        <ui-tab class="inactive" data-tab="dsl"     id="tabdsl"    >Description</ui-tab>
+        <ui-tab class="inactive" data-tab="text"    id="tabtext"   >Text</ui-tab>
         <ui-tab class="inactive" data-tab="log"     id="tablog"    >Log</ui-tab>
         <ui-behind                                                 ><a style='display:none' target='_blank' id='current-track'>T</a><a style='display:none' target='_blank' id='current-graph'>G</a></ui-behind>
       </ui-tabbar>
@@ -213,8 +213,6 @@
                 <span data-msg="validating">validates dataflow</span>
                 <span data-msg="thinking">thinks</span>
                 <span data-msg="nothing">Successfully done nothing</span>
-                <span data-msg="undo">Undo</span>
-                <span data-msg="restored">Previous model restored.</span>
                 <span data-msg="agent">Agent <span></span></span>
                 <span data-msg="unknown_error">Unknown Error</span>
               </template>
@@ -243,7 +241,20 @@
             </ui-area>
           </ui-content>
         </ui-area>
-        <ui-area data-belongs-to-tab="dsl" id="areadsl" class="inactive"></ui-area>
+        <ui-area data-belongs-to-tab="text" id="areatext" class="inactive">
+          <div id="text_params">
+            <select name="text_method" id="text_method">
+              <option value="dsl">DSL</option>
+              <option value="bf">Text (Breadth First)</option>
+              <option value="por">Text (Depth First, reduced)</option>
+              <option value="poe" selected="selected">Text (Depth First, extended)</option>
+              <option value="mermaid">Mermaid</option>
+              <option value="llm">Text (LLM)</option>
+            </select>
+          </div>
+          <div id="text_dsl" class="hidden"></div>
+          <pre id="text_content"></pre>
+        </ui-area>
         <ui-area data-belongs-to-tab="log" id="arealog" class="inactive"> <!--{{{-->
           <div>Persistent Log: <a style='display:none' target='_blank' id='current-log'></a> [<a style='display:none' target='_blank' id='xml-log'>X</a>,<a style='display:none' target='_blank' id='shifted-log'>S</a>]</div>
           <table id="dat_log" class="x-ui-layout"></table>
