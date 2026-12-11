@@ -19,8 +19,22 @@
     </element>
     <element name="arguments" rngui:header="Arguments">
       <zeroOrMore rngui:label="Create Argument Pair">
-        <element rngui:label="Name" rngui:labeltype="xml">
+        <element rngui:label="Name" rngui:labeltype="xml" rngui:displaytype="compact">
           <anyName/>
+          <optional>
+            <attribute name="type" rngui:label="Type" rngui:length="1.3em" rngui:default="S" rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> call > parameters > arguments > *[mimetype]')" rngui:oninit="self.relaxngui_visible('C','> call > parameters > arguments > *[mimetype]')">
+              <choice>
+                <value rngui:label="Simple">S</value>
+                <value rngui:label="Complex (Files)">C</value>
+                <value rngui:label="Header">H</value>
+              </choice>
+            </attribute>
+          </optional>
+          <optional>
+            <attribute name="mimetype" rngui:label="MIME" rngui:length="1.3em" rngui:visible="false" rngui:default="application/json">
+              <data type="string" rngui:label="e.g., application/json"/>
+            </attribute>
+          </optional>
           <data type="string" rngui:label="Value"/>
         </element>
       </zeroOrMore>

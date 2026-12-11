@@ -747,8 +747,20 @@
     <xsl:if test="not(@rngui-nonfunctional)">
       <xsl:if test="count(preceding-sibling::*[not(@rngui-nonfunctional)]) &gt; 0">, </xsl:if>
       <xsl:text>⭐(</xsl:text>
+      <xsl:variable name="legacy">
+        <xsl:if test="substring(name(),1,2) = '__' and substring(name(),4,1) = '_' and contains('CHQ',substring(name(),3,1))">
+          <xsl:value-of select="substring(name(),3,1)"/>
+        </xsl:if>
+      </xsl:variable>
       <xsl:text>:name =&gt; :</xsl:text>
       <xsl:choose>
+        <xsl:when test="$legacy != ''">
+          <xsl:call-template name="format-name">
+            <xsl:with-param name="tname">
+              <xsl:value-of select="substring(name(),5)"/>
+            </xsl:with-param>
+          </xsl:call-template>
+        </xsl:when>
         <xsl:when test="substring(name(),1,1) = '_'">
           <xsl:call-template name="format-name">
             <xsl:with-param name="tname">
@@ -800,7 +812,12 @@
         </xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text>
-      <xsl:for-each select="@*">
+      <xsl:if test="$legacy = 'C' or $legacy = 'H'">
+        <xsl:text>, :type =&gt; "</xsl:text>
+        <xsl:value-of select="$legacy"/>
+        <xsl:text>"</xsl:text>
+      </xsl:if>
+      <xsl:for-each select="@*[not($legacy != '' and name() = 'type')]">
         <xsl:text>, :</xsl:text>
         <xsl:value-of select="name()"/>
         <xsl:text> =&gt; "</xsl:text>
