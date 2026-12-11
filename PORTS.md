@@ -30,5 +30,6 @@ Sorted numerically.
 | 9352 | cpee-logging-experiments | shared by all four experiment scripts (azure.rb, elasticsearch.rb, non_tamp.rb, xes_xml.rb) |
 | 9360 | cpee-llm-documents | forwards to cpee-llm's `/generic/` (9305) by default |
 | 9361 | cpee-llm-documents_name | |
+| 9362 | cpee-llm-modeltext | `/llm/` forwards to cpee-llm's `/text/llm/` (9305) by default |
 | 9398 | cpee-worklist | |
 | 9399 | cpee-replay | |
