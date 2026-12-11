@@ -21,7 +21,7 @@ Gem::Specification.new do |s|
   s.email            = 'juergen.mangler@gmail.com'
   s.homepage         = 'http://cpee.org/'
 
-  s.add_runtime_dependency 'riddl', '~> 1.0', '>= 1.0.23'
+  s.add_runtime_dependency 'riddl', '~> 1.0', '>= 1.0.24'
   s.add_runtime_dependency 'weel', '~> 1.99', '>= 1.99.161'
   s.add_runtime_dependency 'highline', '~> 2.0'
   s.add_runtime_dependency 'redis', '~> 5.4'

@@ -98,14 +98,18 @@ module CPEE
     end #}}}
 
     def self::set_item(id,opts,item,value) #{{{
+      # every event carries the attributes; zrange + mget: two round trips, not one per attribute.
+      # attributes passed by the caller win (they may be newer than what persist.rb has written yet)
+      keys = opts[:redis].zrange(@@obj + ":#{id}/attributes",0,-1)
+      attributes = keys.empty? ? {} : keys.zip(opts[:redis].mget(keys.map { |e| @@obj + ":#{id}/attributes/#{e}" })).to_h
       CPEE::Message::send(
         :event,
         File.join(item,'change'),
         opts[:url],
         id,
-        Persistence::extract_item(id,opts,'attributes/uuid'),
-        Persistence::extract_item(id,opts,'attributes/info'),
-        value,
+        attributes['uuid'],
+        attributes['info'],
+        { :attributes => attributes }.merge(value),
         opts[:redis]
       )
     end #}}}

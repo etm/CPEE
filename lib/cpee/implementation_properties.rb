@@ -260,7 +260,7 @@ module CPEE
     end #}}}
     class PutState < Riddl::Implementation #{{{
       def self::set(id,opts,state)
-        CPEE::Persistence::set_item(id,opts,'state',:state => state, :attributes => CPEE::Persistence::extract_list(id,opts,'attributes').to_h)
+        CPEE::Persistence::set_item(id,opts,'state',:state => state)
       end
 
       def self::run(id,opts,state)
@@ -891,7 +891,7 @@ module CPEE
             description = PutDescription::backtransform(dslx,PutDescription::with_direction(dslx,attrs['theme_direction']),tdslx,tdslxtype)
             # when the direction changed in the meantime, direction_changed brings the right one
             unless description.nil? || attrs['theme_direction'] != CPEE::Persistence::extract_item(id,opts,'attributes/theme_direction')
-              CPEE::Message::send(:event,'description/sync',File.join(opts[:url],'/'),id,attrs['uuid'],attrs['info'],{ :change_uuid => change_uuid, :description => description },opts[:redis])
+              CPEE::Message::send(:event,'description/sync',File.join(opts[:url],'/'),id,attrs['uuid'],attrs['info'],{ :change_uuid => change_uuid, :description => description, :attributes => attrs },opts[:redis])
             end
           rescue => e # description stays as it is
             puts e.message

@@ -21,7 +21,12 @@ require 'riddl/client'
 require 'digest/sha1'
 require_relative '../../lib/cpee/redis'
 
-HTTP_POOL = Concurrent::FixedThreadPool.new(32)
+# bounded: when subscribers are slow, messages are discarded instead of piling up in
+# memory; subscribers detect the gap through sseq. Rebuilt by concurrent-ruby after fork.
+HTTP_POOL = Concurrent::FixedThreadPool.new(32, max_queue: 10000, fallback_policy: :discard)
+# seconds: a hanging subscriber holds a pool thread at most this long
+HTTP_TIMEOUT = 10
+HTTP_CONNECTTIMEOUT = 5
 
 # one round trip per event: KEYS[1] is the reverse index (subscription keys for exactly
 # this topic/type/name), ARGV[1] the instance prefix. Returns key, url, sseq per match.
@@ -78,7 +83,7 @@ Daemonite.new do |opts|
             # Ractor.new(url,type,topic,name,mess) do |url,type,topic,name,mess|
             # sadly typhoes does not support ractors
             HTTP_POOL.post do
-              Riddl::Client.new(url, nil, ignore_response: true).post [
+              Riddl::Client.new(url, nil, ignore_response: true, timeout: HTTP_TIMEOUT, connecttimeout: HTTP_CONNECTTIMEOUT).post [
                 Riddl::Header.new("CPEE-INSTANCE",instance),
                 Riddl::Header.new("CPEE-INSTANCE-UUID",uuid),
                 Riddl::Header.new("CPEE-SEQ",seq),
