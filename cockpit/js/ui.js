@@ -25,6 +25,8 @@ $(document).ready(function() {
   if (!(Cookies.get('cpee_iagree')) &&$("body > div[id='disclaimer']").length > 0) {
     $("body > :not([id='disclaimer'])").remove();
     $("body > [id='disclaimer']").removeClass('hidden');
+    $("#iagree").prop("checked", false);
+    $("#icontinue").prop("disabled", true);
 
     $("#iagree").click(function(){
       if($(this).is(':checked')){
