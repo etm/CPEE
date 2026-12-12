@@ -434,6 +434,10 @@ module CPEE
       }
       CPEE::Message::send(:event,'state/change',File.join(opts[:url],'/'),id,uuid,name,content,redis)
 
+      # nothing changes, only sends modify with the initial values (e.g. for the history)
+      CPEE::Persistence::set_list(id,opts,'endpoints',{})
+      CPEE::Persistence::set_list(id,opts,'attributes',{})
+
       @headers << Riddl::Header.new("CPEE-INSTANCE", id.to_s)
       @headers << Riddl::Header.new("CPEE-INSTANCE-URL", File.join(opts[:url].to_s,id.to_s,'/'))
       @headers << Riddl::Header.new("CPEE-INSTANCE-UUID", uuid)
