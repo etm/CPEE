@@ -36,7 +36,9 @@ function global_init() {
   loading = false;
   subscription = undefined;
   subscription_state = 'less';
-  save['states']= {};
+  save['state_seq'] = undefined;
+  save['dataelements_seq'] = {};
+  save['events_held'] = undefined;
   save['state']= undefined;
   save['dsl'] = undefined;
   save['change_uuid'] = undefined; // of the last description/change
@@ -395,17 +397,20 @@ function subscribe(url,retry,success) { //{{{
 } //}}}
 async function sse() { //{{{
   var url = $('body').attr('current-instance');
+  save['state_seq'] = undefined;
+  save['dataelements_seq'] = {};
+  save['events_held'] = [];
   if (subscription) {
     es = new EventSource(url + "/notifications/subscriptions/" + subscription + "/sse/");
     es.onopen = function() {
       append_to_log("monitoring", "opened", "nice.");
     };
     es.onmessage = async function(e) {
-      data = JSON.parse(e.data);
+      let data = JSON.parse(e.data);
       if (data['type'] == 'event') {
         switch(data['topic']) {
           case 'dataelements':
-            monitor_instance_values("dataelements",data.content.values);
+            monitor_instance_values("dataelements",dataelements_newer(data.content.values,data.seq));
             break;
           case 'documents':
             monitor_instance_values("documents",data.content.values);
@@ -466,19 +471,21 @@ async function sse() { //{{{
             }
             break;
           case 'state':
-            save['states'][data['content']['state']] = Date.parse(data.timestamp);
+            if (data.seq < save['state_seq']) { break; }
+            save['state_seq'] = data.seq;
             monitor_instance_state_change(data['content']['state']);
+            events_hold(() => track_state_change(data['content']['state']));
             break;
           case 'position':
-            monitor_instance_pos_change(data['content']);
+            events_hold(() => monitor_instance_pos_change(data['content']));
             break;
           case 'activity':
-            monitor_instance_running(data['content'],data['name']);
+            events_hold(() => monitor_instance_running(data['content'],data['name']));
             break;
         }
       }
       if (data['type'] == 'vote') {
-        monitor_instance_vote_add(data['content']);
+        events_hold(() => monitor_instance_vote_add(data['content']));
       }
       append_to_log(data['type'], data['topic'] + '/' + data['name'], JSON.stringify(data['content']));
     };
@@ -500,7 +507,7 @@ async function sse() { //{{{
   monitor_instance_values("dataelements",undefined,true);
   monitor_instance_dsl();
   monitor_graph_change(false);
-  monitor_instance_state();
+  monitor_instance_state().always(() => monitor_instance_pos());
 } //}}}
 
 function monitor_instance(cin,rep,load,exec) {// {{{
@@ -600,6 +607,13 @@ function savemodel_enable(enabled) {// {{{
   $("button[name=savemodelfile]").prop('disabled',!enabled || (save['transformation'] !== undefined && save['transformation'].dslx == 'none'));
 }// }}}
 
+function dataelements_newer(vals,seq) {// {{{
+  return Object.fromEntries(Object.entries(vals).filter(([key,value]) => {
+    if (seq < save['dataelements_seq'][key]) { return false; }
+    save['dataelements_seq'][key] = seq;
+    return true;
+  }));
+}// }}}
 function monitor_instance_values(type,vals,first=false) {// {{{
   if (type == "dataelements" && save['state'] == "running") {
     let de = save[type].save();
@@ -802,7 +816,7 @@ function adaptor_init(url,theme,dslx) { //{{{
         }
       };
 
-      monitor_instance_pos();
+      format_instance_pos();
       details_leave(false);
       $('#dat_details').empty();
 
@@ -857,6 +871,7 @@ function monitor_instance_dsl() {// {{{
         res = res.replace(/activity\s+\[:([A-Za-z][a-zA-Z0-9_]+)([^\]]*\])/g,"<span class='activities' id=\"activity-$1\">activity [:$1$2</span>");
 
         ctv.append(res);
+        format_instance_pos();
       }
     }
   });
@@ -864,24 +879,39 @@ function monitor_instance_dsl() {// {{{
 
 function monitor_instance_state() {// {{{
   var url = $('body').attr('current-instance');
-  $.ajax({
+  return $.ajax({
     type: "GET",
     url: url + "/properties/state/",
     dataType: "text",
     success: function(res){
+      if (save['state_seq'] !== undefined) { return; }
       monitor_instance_state_change(res);
     }
   });
 }// }}}
 
+function events_hold(fn) {// {{{
+  if (save['events_held']) {
+    save['events_held'].push(fn);
+  } else {
+    fn();
+  }
+}// }}}
+function events_release() {// {{{
+  let held = save['events_held'] ?? [];
+  save['events_held'] = undefined;
+  held.forEach((fn) => { fn(); });
+}// }}}
 function monitor_instance_pos() {// {{{
   if (graph_position && graph_position == 'false') {
     save['instance_pos'] = [];
     format_visual_clear();
     format_instance_pos_load();
+    events_release();
     return;
   };
   var url = $('body').attr('current-instance');
+  save['events_held'] ??= [];
   $.ajax({
     type: "GET",
     url: url + "/properties/positions/",
@@ -889,6 +919,9 @@ function monitor_instance_pos() {// {{{
       save['instance_pos'] = $("positions > *",res);
       format_visual_clear();
       format_instance_pos_load();
+    },
+    complete: function() {
+      events_release();
     }
   });
 }// }}}
@@ -922,6 +955,27 @@ function track_forget_running(states,what) {// {{{
     if (ele.state == 'running' && (what == undefined || ele.position == what)) { delete states[uuid]; }
   }
 } // }}}
+function track_reset(states,cls) {// {{{
+  track_forget_running(states);
+  for (const ele of Object.values(save['instance_pos_anon'])) { ele[cls] = 0; }
+  for (const [key, ele] of Object.entries(node_state)) {
+    if (ele[cls] > 0) {
+      ele[cls] = 0;
+      format_visual_set(key);
+    }
+  }
+} // }}}
+function track_state_change(state) {// {{{
+  if (state == "running") {
+    track_reset(save['activity_red_states'],'active');
+    track_reset(save['position_states'],'passive');
+  }
+  if (state == "stopped") {
+    track_reset(save['activity_red_states'],'active');
+    track_reset({},'vote');
+    $('#votes').empty();
+  }
+} // }}}
 
 function monitor_instance_running(content,event) {// {{{
   if (event == "calling" || event == "manipulating") {
@@ -934,8 +988,8 @@ function monitor_instance_pos_mark(b) {// {{{
   if (b.uuid) {
     track_start(save['position_states'],b.uuid,b.position,"passive");
   } else { // set by user, behaves like a snapshot entry
+    if (node_state[b.position] && node_state[b.position]['passive'] > 0) { return; }
     let anon = save['instance_pos_anon'][b.position] ??= {};
-    if (anon['passive'] > 0) { return; }
     anon['passive'] = 1;
     format_visual_add(b.position,"passive");
   }
@@ -958,6 +1012,11 @@ function monitor_instance_pos_change(content) {// {{{
       monitor_instance_pos_unmark(b);
     });
   }
+  if (content['before']) {
+    $.each(content['before'],function(a,b){
+      monitor_instance_pos_mark(b);
+    });
+  }
   if (content['at']) {
     $.each(content['at'],function(a,b){
       monitor_instance_pos_mark(b);
@@ -968,16 +1027,11 @@ function monitor_instance_pos_change(content) {// {{{
       monitor_instance_pos_mark(b);
     });
   }
-  if (!content['at'] && !content['unmark'] && !content['after'] && !content['wait']) {
-    monitor_instance_pos();
-  }
 } // }}}
 
 function monitor_instance_state_change(notification) { //{{{
   // sometimes, out of sheer network routingness, stopping comes after stopped, which fucks the UI hard
   // thus, we are having none of it
-  if (notification == 'stopping' && save['states']['stopping'] - save['states']['stopped'] < 10)
-    notification = 'stopped';
   if (notification == 'stopping' && save['state'] == 'stopped')
     return;
 
@@ -992,19 +1046,6 @@ function monitor_instance_state_change(notification) { //{{{
 
   if (notification != save['state']) {
     save['state'] = notification;
-
-    if (notification == "stopped") {
-      monitor_instance_pos();
-    }
-    if (notification == "running") {
-      track_forget_running(save['position_states']);
-      for (const [key, ele] of Object.entries(save['instance_pos_anon'])) { ele['passive'] = 0; }
-      for (const [key, ele] of Object.entries(node_state)) {
-        for (i=0; i<ele.passive; i++) {
-          format_visual_remove(key,'passive');
-        }
-      }
-    }
 
     var but = "";
     if (notification == "ready" || notification == "stopped") {
@@ -1681,7 +1722,6 @@ function ui_pos(e,bl) { //{{{
      'CPEE-Event-Source': myid
     },
     data: vals,
-    success: monitor_instance_pos,
     error: report_failure
   });
 } //}}}
