@@ -728,7 +728,7 @@ module CPEE
         id = @a[0]
         opts = @a[1]
         if CPEE::Persistence::extract_item(id,opts,@r.join('/'))
-          CPEE::Persistence::set_position(id,opts,'position','unmark' => [ { 'position' => @r.last } ])
+          CPEE::Persistence::set_item(id,opts,'position','unmark' => [ { 'position' => @r.last } ])
         else
           @status = 404
         end
