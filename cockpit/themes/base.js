@@ -860,6 +860,15 @@ function WFAdaptorManifestationBase(adaptor) {
            'params': [self.adaptor.description.elements.wait_for_signal, node]}
         );
       }
+      if(node.parents('loop, parallel').first().is('loop')) {
+        childs.push(
+          {'label': 'Escape',
+           'function_call': func,
+           'menu_icon': contextMenuHandling_clean_icon(self.elements.escape.illustrator.svg),
+           'type': 'escape',
+           'params': [self.adaptor.description.elements.escape, node]}
+        );
+      }
       return childs;
     }, //}}}
     'adaptor': {//{{{
@@ -957,6 +966,15 @@ function WFAdaptorManifestationBase(adaptor) {
            'params': [self.adaptor.description.elements.wait_for_signal, node]}
         );
       }
+      if(node.parents('loop, parallel').first().is('loop')) {
+        childs.push(
+          {'label': 'Escape',
+           'function_call': func,
+           'menu_icon': contextMenuHandling_clean_icon(self.elements.escape.illustrator.svg),
+           'type': 'escape',
+           'params': [self.adaptor.description.elements.escape, node]}
+        );
+      }
       return childs;
     }, //}}}
     'adaptor': {//{{{
@@ -1043,6 +1061,13 @@ function WFAdaptorManifestationBase(adaptor) {
            'params': [self.adaptor.description.elements.wait_for_signal, node]}
         );
       }
+      childs.push(
+        {'label': 'Escape',
+         'function_call': func,
+         'menu_icon': contextMenuHandling_clean_icon(self.elements.escape.illustrator.svg),
+         'type': 'escape',
+         'params': [self.adaptor.description.elements.escape, node]}
+      );
       if(node.parents('parallel').length > node.parents('parallel_branch').length) {
         childs.push({'label': 'Parallel Branch',
                      'function_call': func,
@@ -1337,6 +1362,15 @@ function WFAdaptorManifestationBase(adaptor) {
            'menu_icon': contextMenuHandling_clean_icon(self.elements.wait_for_signal.illustrator.svg),
            'type': 'wait_for_signal',
            'params': [self.adaptor.description.elements.wait_for_signal, node]}
+        );
+      }
+      if(node.parents('loop, parallel').first().is('loop')) {
+        childs.push(
+          {'label': 'Escape',
+           'function_call': func,
+           'menu_icon': contextMenuHandling_clean_icon(self.elements.escape.illustrator.svg),
+           'type': 'escape',
+           'params': [self.adaptor.description.elements.escape, node]}
         );
       }
       return childs;
