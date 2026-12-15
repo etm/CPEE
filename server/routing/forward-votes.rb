@@ -33,17 +33,6 @@ MATCH = <<~LUA.freeze
 LUA
 MATCH_SHA = Digest::SHA1.hexdigest(MATCH).freeze
 
-def persist_handler(instance,key,mess,redis) #{{{
-  redis.multi do |multi|
-    multi.sadd("instance:#{instance}/callbacks",key)
-    multi.set("instance:#{instance}/callbacks/#{key}/subscription",mess.dig('content','subscription'),keepttl: true)
-    multi.set("instance:#{instance}/callbacks/#{key}/uuid",mess.dig('content','activity-uuid'),keepttl: true)
-    multi.set("instance:#{instance}/callbacks/#{key}/label",mess.dig('content','label'),keepttl: true)
-    multi.set("instance:#{instance}/callbacks/#{key}/position",mess.dig('content','activity'),keepttl: true)
-    multi.set("instance:#{instance}/callbacks/#{key}/type",'vote',keepttl: true)
-  end
-end #}}}
-
 def send_response(instance,key,url,value,redis) #{{{
   CPEE::Message::send(
     :'vote-response',
@@ -92,7 +81,6 @@ Daemonite.new do |opts|
         if url.nil? # unsubscribed in the meantime, nobody would ever answer, so let the instance continue
           send_response instance, callback_key, m['cpee'], true, opts[:redis]
         elsif url == ""
-          persist_handler instance, callback_key, m, opts[:redis]
           opts[:redis].publish("forward:#{instance}/#{subscription_key}","#{seq},#{sseq} #{mess}")
         else
           client = Riddl::Client.new(url)
@@ -113,14 +101,14 @@ Daemonite.new do |opts|
             Riddl::Parameter::Complex::new('notification','application/json',mess)
           ] rescue [ 0, [], []])
           if status >= 200 && status < 300
-            val = if result[0].class == Riddl::Parameter::Simple
+            val = if result.empty?
+              'false'
+            elsif result[0].class == Riddl::Parameter::Simple
               result[0].value
             else
               result[0].value.read
             end
-            if (headers["CPEE_CALLBACK"] && headers["CPEE_CALLBACK"] == 'true') || val == 'callback'
-              persist_handler instance, callback_key, m, opts[:redis]
-            else # they may send true or false
+            unless (headers["CPEE_CALLBACK"] && headers["CPEE_CALLBACK"] == 'true') || val == 'callback' # they may send true or false
               send_response instance, callback_key, m['cpee'], val, opts[:redis]
             end
           else

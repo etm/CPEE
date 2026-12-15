@@ -188,6 +188,7 @@ class Controller
       end
       return true if stopping
       psredis = @opts[:redis_dyn].call "Instance #{@id} Vote"
+      waiting = votes.dup
       collect = []
       changes = []
       psredis.subscribe(votes.map{|e| 'vote-response:00:' + e }) do |on|
@@ -196,7 +197,13 @@ class Controller
             if @stopping
               psredis.unsubscribe
             else
-              pending.each { |c| CPEE::Message::send(:vote,what,base,@id,uuid,info,c,@redis) }
+              pending.each do |c|
+                CPEE::Message::send(:callback,'vote/content',base,@id,uuid,info,c.slice(:key,:subscription,:'activity-uuid',:label,:activity),@redis)
+              end
+              CPEE::Message::wait(@redis,@opts[:redis_dyn].call("VOTE WAIT #{@id}"))
+              pending.each do |c|
+                CPEE::Message::send(:vote,what,base,@id,uuid,info,c,@redis)
+              end
             end
           end
         end
@@ -204,12 +211,13 @@ class Controller
           index = message.index(' ')
           mess = message[index+1..-1]
           m = JSON.parse(mess)
+          next unless waiting.delete(m['name'])
           cont, chg = vote_parse(m['content'])
           collect << cont
           changes << chg if chg && chg.any?
           @votes_mutex.synchronize { @votes.delete m['name'] }
           cancel_callback m['name']
-          if collect.length >= votes.length
+          if waiting.empty?
             psredis.unsubscribe
           end
         end

@@ -47,7 +47,8 @@ Daemonite.new do |opts|
         'event:' + ('%02i' % w) + ':status/change',
         'event:' + ('%02i' % w) + ':position/change',
         'event:' + ('%02i' % w) + ':handler/change',
-        'callback:' + ('%02i' % w) + ':activity/content'
+        'callback:' + ('%02i' % w) + ':activity/content',
+        'callback:' + ('%02i' % w) + ':vote/content'
       ]
     end
     opts[:events].freeze
@@ -72,6 +73,16 @@ Daemonite.new do |opts|
               multi.set("instance:#{instance}/callbacks/#{key}/label",mess.dig('content','label'),keepttl: true)
               multi.set("instance:#{instance}/callbacks/#{key}/position",mess.dig('content','activity'),keepttl: true)
               multi.set("instance:#{instance}/callbacks/#{key}/type",'callback',keepttl: true)
+            end
+          when /callback:\d+:vote\/content/
+            key = mess.dig('content','key')
+            opts[:redis].multi do |multi|
+              multi.sadd("instance:#{instance}/callbacks",key)
+              multi.set("instance:#{instance}/callbacks/#{key}/subscription",mess.dig('content','subscription'),keepttl: true)
+              multi.set("instance:#{instance}/callbacks/#{key}/uuid",mess.dig('content','activity-uuid'),keepttl: true)
+              multi.set("instance:#{instance}/callbacks/#{key}/label",mess.dig('content','label'),keepttl: true)
+              multi.set("instance:#{instance}/callbacks/#{key}/position",mess.dig('content','activity'),keepttl: true)
+              multi.set("instance:#{instance}/callbacks/#{key}/type",'vote',keepttl: true)
             end
           when /event:\d+:state\/change/
             opts[:redis].multi do |multi|
