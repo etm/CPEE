@@ -102,6 +102,23 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
     }
   end #}}}
 
+  def cpee_headers(callback) #{{{
+    params = []
+    params << Riddl::Header.new("CPEE-BASE",@controller.base_url)
+    params << Riddl::Header.new("CPEE-INSTANCE",@controller.instance_id)
+    params << Riddl::Header.new("CPEE-INSTANCE-URL",@controller.instance_url)
+    params << Riddl::Header.new("CPEE-INSTANCE-UUID",@controller.uuid)
+    params << Riddl::Header.new("CPEE-CALLBACK",File.join(@controller.instance_url,'callbacks',callback,'/'))
+    params << Riddl::Header.new("CPEE-CALLBACK-ID",callback)
+    params << Riddl::Header.new("CPEE-ACTIVITY",@handler_position)
+    params << Riddl::Header.new("CPEE-LABEL",@label||'')
+    params << Riddl::Header.new("CPEE-SIM-TARGET",@controller.attributes['sim_target']) if @controller.attributes['sim_target']
+    @controller.attributes.each do |key,value|
+      params << Riddl::Header.new("CPEE-ATTR-#{key.to_s.gsub(/_/,'-')}",value)
+    end
+    params
+  end #}}}
+
   def proto_curl(parameters, dataelements) #{{{
     params = []
     callback = SecureRandom.hex(16)
@@ -116,19 +133,7 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
           params << Riddl::Parameter::Simple.new(s.name.to_s,val)
       end
     end
-
-    params << Riddl::Header.new("CPEE-BASE",@controller.base_url)
-    params << Riddl::Header.new("CPEE-INSTANCE",@controller.instance_id)
-    params << Riddl::Header.new("CPEE-INSTANCE-URL",@controller.instance_url)
-    params << Riddl::Header.new("CPEE-INSTANCE-UUID",@controller.uuid)
-    params << Riddl::Header.new("CPEE-CALLBACK",File.join(@controller.instance_url,'callbacks',callback,'/'))
-    params << Riddl::Header.new("CPEE-CALLBACK-ID",callback)
-    params << Riddl::Header.new("CPEE-ACTIVITY",@handler_position)
-    params << Riddl::Header.new("CPEE-LABEL",@label||'')
-    params << Riddl::Header.new("CPEE-SIM-TARGET",@controller.attributes['sim_target']) if @controller.attributes['sim_target']
-    @controller.attributes.each do |key,value|
-      params << Riddl::Header.new("CPEE-ATTR-#{key.to_s.gsub(/_/,'-')}",value)
-    end
+    params += cpee_headers(callback)
 
     status = result = headers = nil
     begin
@@ -228,8 +233,11 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
     if passthrough.to_s.empty?
       proto_curl parameters, dataelements
     else
-      @controller.callback(self,passthrough,:'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position)
       @handler_passthrough = passthrough
+      params = cpee_headers(passthrough)
+      params << Riddl::Header.new("CPEE-READY",'true')
+      tendpoint = @handler_endpoint.sub(/^http(s)?-(get|put|post|delete|patch):/,'http\\1:').gsub(/{([^\/\}]+)}/,'\\1')
+      @controller.callback_resume(self,passthrough,{ :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position },tendpoint,params)
     end
   end # }}}
   def activity_manipulate_handle(parameters) #{{{

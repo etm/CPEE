@@ -233,8 +233,18 @@ class Controller
   end
 
   def callback(hw,key,content)
-    CPEE::Message::send(:callback,'activity/content',base,@id,uuid,info,content.merge(:key => key),@redis)
     @callback_keys[key] = hw
+    CPEE::Message::send(:callback,'activity/content',base,@id,uuid,info,content.merge(:key => key),@redis)
+    CPEE::Message::wait(@redis,@opts[:redis_dyn].call("CB WAIT #{id}/#{key}"))
+  end
+
+  def callback_resume(hw,key,content,endpoint,params)
+    callback(hw,key,content)
+    Thread.new do
+      Riddl::Client.new(endpoint,nil,:connecttimeout => 5,:timeout => 10).head params
+    rescue => e
+      puts e.message
+    end
   end
 
   def cancel_callback(key)
