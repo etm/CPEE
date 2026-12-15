@@ -34,6 +34,13 @@ module CPEE
       end
     end
 
+    # not registered now, but will be again (same key) when the instance continues
+    def self::suspended?(id,opts,callback) #{{{
+      CPEE::Persistence::extract_set(id,opts,'positions').any? do |pos,detail|
+        detail == 'at' && CPEE::Persistence::extract_item(id,opts,"positions/#{pos}/@passthrough") == callback
+      end
+    end #}}}
+
     class Callbacks < Riddl::Implementation #{{{
       def response
         id = @a[0]
@@ -56,7 +63,9 @@ module CPEE
         opts = @a[1]
         callback = @r[-1]
 
-        if CPEE::Persistence::is_member?(id,opts,'callbacks',callback)
+        if opts[:statemachine].final? id
+          @status = 410
+        elsif CPEE::Persistence::is_member?(id,opts,'callbacks',callback)
           res = {}
           res[:uuid]     = CPEE::Persistence::extract_item(id,opts,"callbacks/#{callback}/uuid")
           res[:type]     = CPEE::Persistence::extract_item(id,opts,"callbacks/#{callback}/type")
@@ -68,7 +77,7 @@ module CPEE
 
           Riddl::Parameter::Complex.new("callback","application/json",JSON.generate(res))
         else
-          @status = 404
+          @status = CPEE::Callbacks::suspended?(id,opts,callback) ? 503 : 404
         end
       end
     end #}}}
@@ -106,7 +115,7 @@ module CPEE
               0
             )
           else
-            @status = 404
+            @status = CPEE::Callbacks::suspended?(id,opts,callback) ? 503 : 404
           end
         end
         nil
@@ -177,7 +186,7 @@ module CPEE
               @status = 400
             end
           else
-            @status = 503
+            @status = CPEE::Callbacks::suspended?(id,opts,callback) ? 503 : 404
           end
         end
         nil
