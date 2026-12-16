@@ -82,6 +82,7 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
     @label = ''
     @guard_files = []
     @guard_items = []
+    @callback_mutex = Mutex.new
   end # }}}
 
   def additional #{{{
@@ -300,50 +301,54 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
   end # }}}
 
   def callback(result=nil,options={}, dataelements) #{{{
-    status, ret, headers = Riddl::Client.new(@controller.url_result_transformation).request 'put' => result
-    recv = if status >= 200 && status < 300
-      JSON::parse(ret[0].value.read)
-    else
-      nil
-    end
+    @callback_mutex.synchronize do
+      next if @handler_passthrough.nil?
 
-    @controller.notify("activity/receiving", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv)
-    if @anno && @anno[:_context_data_analysis] && @anno[:_context_data_analysis][:probes] && @anno[:_context_data_analysis][:probes].find{ |p| p.dig(:probe,:extractor_type) == 'extrinsic' }
-      @controller.notify("task/probe", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv, :data => dataelements, :probes => @anno[:_context_data_analysis]&.[](:probes))
-    end
-
-    @guard_files += result
-    @guard_files += ret
-
-    if options['CPEE_INSTANTIATION']
-      @controller.notify("task/instantiation", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => CPEE::ValueHelper.parse(options['CPEE_INSTANTIATION']))
-    end
-    if options['CPEE_EVENT']
-      @controller.notify("task/#{options['CPEE_EVENT'].gsub(/[^\w_-]/,'')}", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv)
-    end
-    if options['CPEE_STATUS']
-      @controller.notify("activity/status", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :status => options['CPEE_STATUS'])
-    end
-
-    if options['CPEE_STATUS'] || options['CPEE_EVENT']
-      returnValue = nil
-      returnOptions = nil
-    else
-      returnValue = recv
-      returnOptions = options
-    end
-
-    if options['CPEE_UPDATE']
-      @handler_continue.continue WEEL::Signal::UpdateAgain, returnValue, returnOptions
-    else
-      @controller.cancel_callback(@handler_passthrough)
-      @handler_passthrough = nil
-      if options['CPEE_SALVAGE']
-        @handler_continue.continue WEEL::Signal::Salvage, returnValue, returnOptions
-      elsif options['CPEE_STOP']
-        @handler_continue.continue WEEL::Signal::Stop, returnValue, returnOptions
+      status, ret, headers = Riddl::Client.new(@controller.url_result_transformation).request 'put' => result
+      recv = if status >= 200 && status < 300
+        JSON::parse(ret[0].value.read)
       else
-        @handler_continue.continue WEEL::Signal::Proceed, returnValue, returnOptions
+        nil
+      end
+
+      @controller.notify("activity/receiving", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv)
+      if @anno && @anno[:_context_data_analysis] && @anno[:_context_data_analysis][:probes] && @anno[:_context_data_analysis][:probes].find{ |p| p.dig(:probe,:extractor_type) == 'extrinsic' }
+        @controller.notify("task/probe", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv, :data => dataelements, :probes => @anno[:_context_data_analysis]&.[](:probes))
+      end
+
+      @guard_files += result
+      @guard_files += ret
+
+      if options['CPEE_INSTANTIATION']
+        @controller.notify("task/instantiation", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => CPEE::ValueHelper.parse(options['CPEE_INSTANTIATION']))
+      end
+      if options['CPEE_EVENT']
+        @controller.notify("task/#{options['CPEE_EVENT'].gsub(/[^\w_-]/,'')}", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv)
+      end
+      if options['CPEE_STATUS']
+        @controller.notify("activity/status", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :status => options['CPEE_STATUS'])
+      end
+
+      if options['CPEE_STATUS'] || options['CPEE_EVENT']
+        returnValue = nil
+        returnOptions = nil
+      else
+        returnValue = recv
+        returnOptions = options
+      end
+
+      if options['CPEE_UPDATE']
+        @handler_continue.continue WEEL::Signal::UpdateAgain, returnValue, returnOptions
+      else
+        @controller.cancel_callback(@handler_passthrough)
+        @handler_passthrough = nil
+        if options['CPEE_SALVAGE']
+          @handler_continue.continue WEEL::Signal::Salvage, returnValue, returnOptions
+        elsif options['CPEE_STOP']
+          @handler_continue.continue WEEL::Signal::Stop, returnValue, returnOptions
+        else
+          @handler_continue.continue WEEL::Signal::Proceed, returnValue, returnOptions
+        end
       end
     end
   end #}}}

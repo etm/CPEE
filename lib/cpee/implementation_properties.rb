@@ -272,6 +272,9 @@ module CPEE
           when 'stopping'
             seh = Object.const_get('CPEE::ExecutionHandler::' + CPEE::Persistence::extract_item(id,opts,'executionhandler').capitalize)
             if seh::stop(id,opts) # process is not running anyway, so change redis
+              CPEE::Persistence::extract_set(id,opts,'callbacks').each do |key,_|
+                CPEE::Message::send(:'callback-end',key,opts[:url],id,{},{},{},opts[:redis])
+              end
               PutState::set id, opts, 'stopped'
             end
           else

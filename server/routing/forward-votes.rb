@@ -83,7 +83,7 @@ Daemonite.new do |opts|
         elsif url == ""
           opts[:redis].publish("forward:#{instance}/#{subscription_key}","#{seq},#{sseq} #{mess}")
         else
-          client = Riddl::Client.new(url)
+          client = Riddl::Client.new(url,nil,:connecttimeout => 5,:timeout => 30)
           callback = File.join(m['instance-url'],'/callbacks/',callback_key,'/')
           status, result, headers = (client.post [
             Riddl::Header.new("CPEE-BASE",File.join(m['cpee'],'/')),

@@ -19,6 +19,7 @@ require 'redis'
 require 'daemonite'
 require_relative '../../lib/cpee/value_helper'
 require_relative '../../lib/cpee/redis'
+require_relative '../../lib/cpee/message'
 
 EVENTS =
 
@@ -206,6 +207,11 @@ Daemonite.new do |opts|
                 multi.del("instance:#{instance}/handlers/#{mess.dig('content','key')}/url")
                 multi.del("instance:#{instance}/handlers/#{mess.dig('content','key')}/seq")
                 multi.srem("instance:#{instance}/handlers",mess.dig('content','key'))
+              end
+              opts[:redis].smembers("instance:#{instance}/callbacks").each do |key|
+                if opts[:redis].get("instance:#{instance}/callbacks/#{key}/subscription") == mess.dig('content','key')
+                  CPEE::Message::send(:'vote-response',key,mess['cpee'],instance,{},{},true,opts[:redis],0)
+                end
               end
             end
         end

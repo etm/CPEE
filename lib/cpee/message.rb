@@ -12,6 +12,7 @@
 # CPEE (file LICENSE in the main directory).  If not, see
 # <http://www.gnu.org/licenses/>.
 
+require 'time'
 require 'digest/sha1'
 require_relative 'redis'
 
