@@ -138,7 +138,9 @@ module CPEE
         if opts[:statemachine].final? id
           @status = 410
         else
-          if CPEE::Persistence::extract_item(id,opts,"callbacks/#{callback}/type") == 'callback'
+          if CPEE::Persistence::extract_item(id,opts,"callbacks/#{callback}/alive") == 'true' && !CPEE::alive?(opts[:redis],id)
+            @status = 503
+          elsif CPEE::Persistence::extract_item(id,opts,"callbacks/#{callback}/type") == 'callback'
             ret = {}
             ret['values'] = @p.map{ |e|
               # bei complex wenn kleiner 500KiB statt e.value.path e.value.read

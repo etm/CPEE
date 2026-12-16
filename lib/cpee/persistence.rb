@@ -198,6 +198,7 @@ module CPEE
         res << "#{c}/label"
         res << "#{c}/uuid"
         res << "#{c}/type"
+        res << "#{c}/alive"
         res << "#{c}/subscription"
       end
       res += Persistence::keys_extract_name(opts,id,'dsl')

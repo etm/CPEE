@@ -57,26 +57,35 @@ class Controller
       @psredis = @opts[:redis_dyn].call "Instance #{@id} Callback Response"
       @psredis.psubscribe('callback-response:*','callback-end:*') do |on|
         on.psubscribe do |pattern, count|
-          subscribed.continue if count == 2
+          CPEE::alive_subscribe(@psredis,@id) if count == 2
+        end
+        on.subscribe do |channel, count|
+          subscribed.continue
         end
         on.pmessage do |pat, what, message|
           if pat == 'callback-response:*'
             _, worker, identifier = what.split(':')
             if @callback_keys.has_key?(identifier)
-              index = message.index(' ')
-              mess = message[index+1..-1]
-              instance, uuid = message[0...index].split(',')
-              m = JSON.parse(mess)
-              resp = []
-              m['content']['values'].each do |e|
-                if e[1][0] == 'simple'
-                  resp << Riddl::Parameter::Simple.new(e[0],e[1][1])
-                elsif e[1][0] == 'complex'
-                  resp << Riddl::Parameter::Complex.new(e[0],e[1][1],e[1][2])
+              hw = @callback_keys[identifier]
+              begin
+                index = message.index(' ')
+                mess = message[index+1..-1]
+                instance, uuid = message[0...index].split(',')
+                m = JSON.parse(mess)
+                resp = []
+                m['content']['values'].each do |e|
+                  if e[1][0] == 'simple'
+                    resp << Riddl::Parameter::Simple.new(e[0],e[1][1])
+                  elsif e[1][0] == 'complex'
+                    resp << Riddl::Parameter::Complex.new(e[0],e[1][1],e[1][2])
+                  end
                 end
+                hw.send(:callback,resp,m['content']['headers'],dataelements)
+              rescue => e
+                hw.class::inform_connectionwrapper_error([self],e)
+                stop unless hw.callback_retry(e)
               end
-              @callback_keys[identifier].send(:callback,resp,m['content']['headers'],dataelements)
-           end
+            end
           end
           if pat == 'callback-end:*'
             _, worker, identifier = what.split(':')
@@ -242,12 +251,11 @@ class Controller
 
   def callback(hw,key,content)
     @callback_keys[key] = hw
-    CPEE::Message::send(:callback,'activity/content',base,@id,uuid,info,content.merge(:key => key),@redis)
+    CPEE::Message::send(:callback,'activity/content',base,@id,uuid,info,content.merge(:key => key, :alive => true),@redis)
     CPEE::Message::wait(@redis,@opts[:redis_dyn].call("CB WAIT #{id}/#{key}"))
   end
 
-  def callback_resume(hw,key,content,endpoint,params)
-    callback(hw,key,content)
+  def callback_ready(endpoint,params)
     Thread.new do
       Riddl::Client.new(endpoint,nil,:connecttimeout => 5,:timeout => 10).head params
     rescue => e

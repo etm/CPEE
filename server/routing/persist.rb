@@ -74,6 +74,7 @@ Daemonite.new do |opts|
               multi.set("instance:#{instance}/callbacks/#{key}/label",mess.dig('content','label'),keepttl: true)
               multi.set("instance:#{instance}/callbacks/#{key}/position",mess.dig('content','activity'),keepttl: true)
               multi.set("instance:#{instance}/callbacks/#{key}/type",'callback',keepttl: true)
+              multi.set("instance:#{instance}/callbacks/#{key}/alive",'true',keepttl: true) if mess.dig('content','alive')
             end
           when /callback:\d+:vote\/content/
             key = mess.dig('content','key')

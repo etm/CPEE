@@ -45,6 +45,7 @@ Daemonite.new do |opts|
           multi.del("instance:#{instance}/callbacks/#{key}/label")
           multi.del("instance:#{instance}/callbacks/#{key}/position")
           multi.del("instance:#{instance}/callbacks/#{key}/type")
+          multi.del("instance:#{instance}/callbacks/#{key}/alive")
           multi.del("instance:#{instance}/callbacks/#{key}/subscription")
         end
       rescue => e

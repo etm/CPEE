@@ -83,6 +83,8 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
     @guard_files = []
     @guard_items = []
     @callback_mutex = Mutex.new
+    @callback_closed = false
+    @callback_retried = false
   end # }}}
 
   def additional #{{{
@@ -225,6 +227,14 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
     end
   end #}}}
 
+  def proto_ready(passthrough,error=nil) #{{{
+    params = cpee_headers(passthrough)
+    params << Riddl::Header.new("CPEE-READY",'true')
+    params << Riddl::Header.new("CPEE-ERROR",error.encode('US-ASCII', :invalid => :replace, :undef => :replace, :replace => '?').gsub(/[^\x20-\x7e]+/,' ')[0,500]) unless error.nil?
+    tendpoint = @handler_endpoint.sub(/^http(s)?-(get|put|post|delete|patch):/,'http\\1:').gsub(/{([^\/\}]+)}/,'\\1')
+    @controller.callback_ready(tendpoint,params)
+  end #}}}
+
   def activity_handle(passthrough, parameters, dataelements) # {{{
     raise "Wrong endpoint" if @handler_endpoint.nil? || @handler_endpoint.empty?
     @label = parameters[:label]
@@ -235,10 +245,8 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
       proto_curl parameters, dataelements
     else
       @handler_passthrough = passthrough
-      params = cpee_headers(passthrough)
-      params << Riddl::Header.new("CPEE-READY",'true')
-      tendpoint = @handler_endpoint.sub(/^http(s)?-(get|put|post|delete|patch):/,'http\\1:').gsub(/{([^\/\}]+)}/,'\\1')
-      @controller.callback_resume(self,passthrough,{ :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position },tendpoint,params)
+      @controller.callback(self,passthrough,:'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position)
+      proto_ready passthrough
     end
   end # }}}
   def activity_manipulate_handle(parameters) #{{{
@@ -248,8 +256,9 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
   end #}}}
 
   def activity_stop # {{{
-    unless @handler_passthrough.nil?
-      @controller.cancel_callback(@handler_passthrough)
+    @callback_mutex.synchronize do
+      @callback_closed = true
+      @controller.cancel_callback(@handler_passthrough) unless @handler_passthrough.nil?
     end
   end # }}}
   def activity_passthrough_value # {{{
@@ -302,7 +311,7 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
 
   def callback(result=nil,options={}, dataelements) #{{{
     @callback_mutex.synchronize do
-      next if @handler_passthrough.nil?
+      next if @callback_closed || @handler_passthrough.nil?
 
       recv = CPEE::EvalRuby::Translation::structurize_result(result)
       @controller.notify("activity/receiving", :'activity-uuid' => @handler_activity_uuid, :label => @label, :activity => @handler_position, :endpoint => @handler_endpoint, :received => recv)
@@ -343,6 +352,16 @@ class ConnectionWrapper < WEEL::ConnectionWrapperBase
           @handler_continue.continue WEEL::Signal::Proceed, returnValue, returnOptions
         end
       end
+    end
+  end #}}}
+
+  def callback_retry(err) #{{{
+    @callback_mutex.synchronize do
+      next true if @callback_closed || @handler_passthrough.nil?
+      next false if @callback_retried
+      @callback_retried = true
+      proto_ready @handler_passthrough, err.message
+      true
     end
   end #}}}
 

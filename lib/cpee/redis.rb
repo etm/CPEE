@@ -24,6 +24,16 @@ module CPEE
     backend.eval(script, keys: keys, argv: argv)
   end
 
+  def self::alive_channel(id)
+    "alive:#{id}"
+  end
+  def self::alive_subscribe(sub,id)
+    sub.subscribe(alive_channel(id))
+  end
+  def self::alive?(backend,id)
+    backend.pubsub('numsub',alive_channel(id))[1].to_i > 0
+  end
+
   def self::redis_connect(opts,name=nil)
     if opts[:redis_cmd].nil?
       begin
