@@ -32,4 +32,5 @@ Sorted numerically.
 | 9361 | cpee-llm-documents_name | |
 | 9362 | cpee-llm-modeltext | `/llm/` forwards to cpee-llm's `/text/llm/` (9305) by default |
 | 9398 | cpee-worklist | |
+| 8305 | cpee-frames | |
 | 9399 | cpee-replay | |

@@ -166,6 +166,15 @@ elsif command == 'convert'
             end
           end
         end rescue nil
+        doc.find('//d:manipulate[not(d:code)]').each do |e|
+          texts = e.find('text()')
+          code = texts.map do |t|
+            t.text
+          end.join
+          next if code.strip.empty?
+          texts.delete_all!
+          e.prepend('d:code',code)
+        end
 
         doc.find('//p:*').each do |e|
           e.namespaces.delete_all!
