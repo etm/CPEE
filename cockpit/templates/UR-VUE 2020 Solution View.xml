@@ -22,11 +22,6 @@
           <parameters>
             <label>Move to overview position</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <annotations>
             <_timing>
@@ -46,11 +41,6 @@
           <parameters>
             <label>Get item positions</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <code>
             <prepare/>
@@ -80,11 +70,6 @@ data.item = result[0]</finalize>
               <x>!data.item['x']</x>
               <y>!data.item['y']</y>
             </arguments>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <annotations>
             <_timing>
@@ -104,11 +89,6 @@ data.item = result[0]</finalize>
           <parameters>
             <label>Get item offset</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <code>
             <prepare/>

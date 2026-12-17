@@ -122,65 +122,94 @@ elsif command == 'cpui'
 elsif command == 'convert'
   Dir['*.xml'].each do |f|
     XML::Smart.modify(f) do |doc|
-      doc.register_namespace 'd', 'http://cpee.org/ns/description/1.0'
-      doc.register_namespace 'p', 'http://riddl.org/ns/common-patterns/properties/1.0'
-      doc.register_namespace 'x', 'http://cpee.org/ns/properties/2.0'
       if doc.root.qname.name == 'testset'
         doc.root.namespaces[nil] = 'http://cpee.org/ns/properties/2.0'
         doc.root.namespace = nil
+
+        doc.register_namespace 'd', 'http://cpee.org/ns/description/1.0'
+        doc.register_namespace 'p', 'http://riddl.org/ns/common-patterns/properties/1.0'
+        doc.register_namespace 'x', 'http://cpee.org/ns/properties/2.0'
 
         doc.find('//x:handlerwrapper').each do |e|
           if e.text == 'DefaultHandlerWrapper'
             doc.root.prepend('x:executionhandler','ruby')
           end
         end rescue nil
-        doc.find('//d:parallel_branch/@pass').delete_all!
-        doc.find('//d:parallel_branch/@local').delete_all!
-        doc.find('//d:call').each do |c|
-          if c.find('d:annotations').empty?
-            c.add('d:annotations')
-          end
-          c.find('d:annotations').first.add c.find('d:parameters/d:_context_data_analysis') rescue nil
-          c.find('d:annotations').first.add c.find('d:parameters/d:report') rescue nil
-          c.find('d:annotations').first.add c.find('d:_timing') rescue nil
-          c.find('d:annotations').first.add c.find('d:_notes') rescue nil
-          c.find('d:parameters/d:sensors').delete_all! rescue nil
-          c.find('d:parameters/d:stream').delete_all! rescue nil
-          c.find('d:annotations').first.add c.find('d:parameters/d:report') rescue nil
-          if c.find('d:documentation').empty?
-            node = c.add('d:documentation')
-            node.add c.find('d:input') rescue nil
-            node.add c.find('d:output') rescue nil
-            node.add c.find('d:implementation') rescue nil
-            node.add c.find('d:code[d:description]') rescue nil
-          end
-        end
         doc.find('//x:handlerwrapper').delete_all!
-        doc.find('//d:finalize | //d:update | //d:prepare | //d:rescue').each do |e|
-          if e.parent.qname.name != 'code'
-            n = e.parent
-            if (x = n.find('d:code')).any?
-              x.first.add(e)
-            else
-              n.add('d:code').add(e)
+
+        if doc.namespaces.key?('d')
+          doc.find('//d:parallel_branch/@pass').delete_all!
+          doc.find('//d:parallel_branch/@local').delete_all!
+          doc.find('//d:call[not(ancestor::d:arguments)]').each do |c|
+            if c.find('d:annotations').empty?
+              c.add('d:annotations')
+            end
+            c.find('d:annotations').first.add c.find('d:parameters/d:_context_data_analysis') rescue nil
+            c.find('d:annotations').first.add c.find('d:parameters/d:report') rescue nil
+            c.find('d:annotations').first.add c.find('d:_timing') rescue nil
+            c.find('d:annotations').first.add c.find('d:_notes') rescue nil
+            c.find('d:parameters/d:sensors').delete_all! rescue nil
+            c.find('d:parameters/d:stream').delete_all! rescue nil
+            c.find('d:annotations').first.add c.find('d:parameters/d:report') rescue nil
+            if c.find('d:documentation').empty?
+              node = c.add('d:documentation')
+              node.add c.find('d:input') rescue nil
+              node.add c.find('d:output') rescue nil
+              node.add c.find('d:implementation') rescue nil
+              node.add c.find('d:code[d:description]') rescue nil
             end
           end
-        end rescue nil
-        doc.find('//d:manipulate[not(d:code)]').each do |e|
-          texts = e.find('text()')
-          code = texts.map do |t|
-            t.text
-          end.join
-          next if code.strip.empty?
-          texts.delete_all!
-          e.prepend('d:code',code)
+          doc.find('//*[self::d:finalize or self::d:update or self::d:prepare or self::d:rescue][not(ancestor::d:arguments)]').each do |e|
+            if e.parent.qname.name != 'code'
+              n = e.parent
+              if (x = n.find('d:code')).any?
+                x.first.add(e)
+              else
+                n.add('d:code').add(e)
+              end
+            end
+          end rescue nil
+          doc.find('//d:manipulate[not(d:code)][not(ancestor::d:arguments)]').each do |e|
+            texts = e.find('text()')
+            code = texts.map do |t|
+              t.text
+            end.join
+            next if code.strip.empty?
+            texts.delete_all!
+            e.prepend('d:code',code)
+          end
+          doc.find('//d:arguments//*[starts-with(local-name(),"__")]').each do |e|
+            next unless e.qname.name =~ /\A__([CHQ])_(.+)\z/
+            type, name = $1, $2
+            if type == 'C'
+              case e.text
+                when /\A\s*!\s*(["'])([^"';]+);\1\s*\+\s*(.+)\z/m
+                  mimetype, value = $2, "!#{$3}"
+                when /\A\s*!\s*JSON\s*::\s*generate(.+)\z/m
+                  mimetype, value = 'application/json', "!JSON::generate#{$1}"
+                when /\A\s*([\w.+-]+\/[\w.+-]+);(.*)\z/m
+                  mimetype, value = $1, $2
+                else
+                  puts "#{f}: argument #{e.qname.name} has no mimetype, not converted"
+                  next
+              end
+              e.text = value
+              e.attributes['type'] = 'C'
+              e.attributes['mimetype'] = mimetype
+            elsif type == 'H'
+              e.attributes['type'] = 'H'
+            else
+              e.attributes.delete_at!('type')
+            end
+            e.qname.name = name
+          end
         end
 
         doc.find('//p:*').each do |e|
           e.namespaces.delete_all!
         end rescue nil
       end
-    end
+    end rescue puts "#{f} not converted"
   end
 elsif command == 'archive'
   p2 = File.join(p2,'*') if p2 =~ /([a-zA-Z]|\/)$/

@@ -26,11 +26,6 @@
           <parameters>
             <label>Move to overview position</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <annotations>
             <_timing>
@@ -50,11 +45,6 @@
           <parameters>
             <label>Get item positions</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <code>
             <prepare/>
@@ -85,11 +75,6 @@
                   <x>!data.items.first['x']</x>
                   <y>!data.items.first['y']</y>
                 </arguments>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <annotations>
                 <_timing>
@@ -116,11 +101,6 @@
                   <endpoints/>
                   <stream/>
                 </arguments>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <code>
                 <prepare/>
@@ -154,11 +134,6 @@ data.item['y'] = data.items.first['y'] + data.item['adjust_y']</finalize>
                   <place_x>!data.place[0]</place_x>
                   <place_y>!data.place[1]</place_y>
                 </arguments>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <annotations>
                 <_timing>

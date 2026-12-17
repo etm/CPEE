@@ -18,11 +18,6 @@
         <parameters>
           <label>Get first offset</label>
           <arguments/>
-          <stream>
-            <sensors/>
-            <aggregators/>
-            <costs/>
-          </stream>
         </parameters>
         <code>
           <prepare/>
@@ -53,11 +48,6 @@ data.direction_first['y'] = data.direction_first['dir_y'] * 6</finalize>
             <x>!data.direction_first['x']</x>
             <y>!data.direction_first['y']</y>
           </arguments>
-          <stream>
-            <sensors/>
-            <aggregators/>
-            <costs/>
-          </stream>
         </parameters>
         <annotations>
           <_timing>
@@ -77,11 +67,6 @@ data.direction_first['y'] = data.direction_first['dir_y'] * 6</finalize>
         <parameters>
           <label>Get second offset and calc distance</label>
           <arguments/>
-          <stream>
-            <sensors/>
-            <aggregators/>
-            <costs/>
-          </stream>
         </parameters>
         <code>
           <prepare/>
@@ -118,11 +103,6 @@ data.direction_second['y'] = data.direction_second['dir_y'] * data.len</finalize
             <x>!data.direction_second['x']</x>
             <y>!data.direction_second['y']</y>
           </arguments>
-          <stream>
-            <sensors/>
-            <aggregators/>
-            <costs/>
-          </stream>
         </parameters>
         <annotations>
           <_timing>
@@ -142,11 +122,6 @@ data.direction_second['y'] = data.direction_second['dir_y'] * data.len</finalize
         <parameters>
           <label>Investigate Precision</label>
           <arguments/>
-          <stream>
-            <sensors/>
-            <aggregators/>
-            <costs/>
-          </stream>
         </parameters>
         <code>
           <prepare/>
@@ -168,9 +143,11 @@ data.direction_second['y'] = data.direction_second['dir_y'] * data.len</finalize
         </annotations>
         <documentation/>
       </call>
-      <manipulate id="a11" label="Calculate new position">data.item = {}
+      <manipulate id="a11" label="Calculate new position">
+        <code>data.item = {}
 data.item['adjust_x'] = (data.direction_first['x'] + data.direction_second['x']).round(0)
-data.item['adjust_y'] = (data.direction_first['y'] + data.direction_second['y']).round(0)</manipulate>
+data.item['adjust_y'] = (data.direction_first['y'] + data.direction_second['y']).round(0)</code>
+      </manipulate>
     </description>
   </description>
   <transformation>

@@ -21,16 +21,13 @@
           <_probability_max/>
           <_probability_avg/>
         </_probability>
-        <manipulate id="a2" label="Next Place">data.place = data.places.shift</manipulate>
+        <manipulate id="a2" label="Next Place">
+          <code>data.place = data.places.shift</code>
+        </manipulate>
         <call id="a1" endpoint="overview">
           <parameters>
             <label>Move to overview position</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <annotations>
             <_timing>
@@ -50,11 +47,6 @@
           <parameters>
             <label>Get item positions</label>
             <arguments/>
-            <stream>
-              <sensors/>
-              <aggregators/>
-              <costs/>
-            </stream>
           </parameters>
           <code>
             <prepare/>
@@ -86,11 +78,6 @@ data.item = result[0]</finalize>
                   <x>!data.item['x']</x>
                   <y>!data.item['y']</y>
                 </arguments>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <annotations>
                 <_timing>
@@ -110,11 +97,6 @@ data.item = result[0]</finalize>
               <parameters>
                 <label>Get item offset</label>
                 <arguments/>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <code>
                 <prepare/>
@@ -148,11 +130,6 @@ data.item = result[0]</finalize>
                   <place_x>!data.place[0]</place_x>
                   <place_y>!data.place[1]</place_y>
                 </arguments>
-                <stream>
-                  <sensors/>
-                  <aggregators/>
-                  <costs/>
-                </stream>
               </parameters>
               <annotations>
                 <_timing>
