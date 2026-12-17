@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <testset xmlns="http://cpee.org/ns/properties/2.0">
   <executionhandler>ruby</executionhandler>
   <dataelements>
@@ -111,7 +110,7 @@ performance = f1_score(y_test, y_predict, average='macro')
     <creator>Christine Ashcreek</creator>
     <author>Christine Ashcreek</author>
     <design_stage>development</design_stage>
-    <design_dir>Templates.dir/</design_dir>
+    <design_dir>Templates.dir/Archive.dir/</design_dir>
   </attributes>
   <description>
     <description xmlns="http://cpee.org/ns/description/1.0">
@@ -169,18 +168,22 @@ data.dataset_name = result['data']['dataset_name']
           </code>
         </documentation>
       </call>
-      <manipulate id="a10" label="Initialize #round, the current pipeline and its performance">data.current_pipeline = ""
+      <manipulate id="a10" label="Initialize #round, the current pipeline and its performance">
+        <code>data.current_pipeline = ""
 data.current_performance = 0
-data.round = 0</manipulate>
+data.round = 0</code>
+      </manipulate>
       <loop eid="e1" mode="post_test" condition="data.current_performance &gt; data.best_performance &amp;&amp; data.current_performance != 1">
         <_probability>
           <_probability_min/>
           <_probability_max/>
           <_probability_avg/>
         </_probability>
-        <manipulate id="a12" label="Record #round, the best pipeline and its performance">data.best_pipeline = data.current_pipeline
+        <manipulate id="a12" label="Record #round, the best pipeline and its performance">
+          <code>data.best_pipeline = data.current_pipeline
 data.best_performance = data.current_performance
-data.round = data.round + 1</manipulate>
+data.round = data.round + 1</code>
+        </manipulate>
         <call id="a4" endpoint="llm_api">
           <parameters>
             <label>Make Dec. of Data Preprocessing by LLM</label>
@@ -562,13 +565,15 @@ end</prepare>
           </documentation>
         </call>
       </loop>
-      <manipulate id="a2" label="Return Final Pipeline and Performance">if data.current_performance == 1
+      <manipulate id="a2" label="Return Final Pipeline and Performance">
+        <code>if data.current_performance == 1
   data.final_pipeline = data.current_pipeline
   data.final_performance = data.current_performance
 else
   data.final_pipeline = data.best_pipeline
   data.final_performance = data.best_performance
-end</manipulate>
+end</code>
+      </manipulate>
       <call id="a13" endpoint="worklist">
         <parameters>
           <label>output 12</label>

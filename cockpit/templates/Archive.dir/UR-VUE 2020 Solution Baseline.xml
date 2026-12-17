@@ -12,6 +12,7 @@
     <get_offset_base>http-get://ryloth.wst.univie.ac.at:9329/view/details</get_offset_base>
     <get_offset_neural>http-get://ryloth.wst.univie.ac.at:9330/view/details</get_offset_neural>
     <grip_and_place>http-put://ryloth.wst.univie.ac.at:9329/move/grip_and_place</grip_and_place>
+    <subprocess>https://{cpee.org}/flow/start/url/</subprocess>
   </endpoints>
   <description>
     <description xmlns="http://cpee.org/ns/description/1.0">
@@ -21,9 +22,6 @@
           <_probability_max/>
           <_probability_avg/>
         </_probability>
-        <manipulate id="a2" label="Next Place">
-          <code>data.place = data.places.shift</code>
-        </manipulate>
         <call id="a1" endpoint="overview">
           <parameters>
             <label>Move to overview position</label>
@@ -43,15 +41,14 @@
           </annotations>
           <documentation/>
         </call>
-        <call id="a3" endpoint="get_items_neural">
+        <call id="a3" endpoint="get_items_base">
           <parameters>
             <label>Get item positions</label>
             <arguments/>
           </parameters>
           <code>
             <prepare/>
-            <finalize output="result">data.items = result
-data.item = result[0]</finalize>
+            <finalize output="result">data.items = result</finalize>
             <update output="result"/>
             <rescue output="result"/>
           </code>
@@ -75,8 +72,8 @@ data.item = result[0]</finalize>
               <parameters>
                 <label>Inspect first item</label>
                 <arguments>
-                  <x>!data.item['x']</x>
-                  <y>!data.item['y']</y>
+                  <x>!data.items.first['x']</x>
+                  <y>!data.items.first['y']</y>
                 </arguments>
               </parameters>
               <annotations>
@@ -93,17 +90,24 @@ data.item = result[0]</finalize>
               </annotations>
               <documentation/>
             </call>
-            <call id="a6" endpoint="get_offset_neural">
+            <call id="a2" endpoint="subprocess">
               <parameters>
-                <label>Get item offset</label>
-                <arguments/>
+                <label>Adjust</label>
+                <method>:post</method>
+                <arguments>
+                  <behavior>wait_running</behavior>
+                  <url>https://cpee.org/flow/templates/UR-VUE%202020%20Manual%20Adjust.xml</url>
+                  <init/>
+                  <endpoints/>
+                  <stream/>
+                </arguments>
               </parameters>
               <code>
                 <prepare/>
-                <finalize output="result">data.adjusted = {
-  'x' =&gt; data.item['x'] + result['dir_x'],
-  'y' =&gt; data.item['y'] + result['dir_y']
-}</finalize>
+                <finalize output="result">data.place = data.places.shift
+data.item = result['item']
+data.item['x'] = data.items.first['x'] + data.item['adjust_x']
+data.item['y'] = data.items.first['y'] + data.item['adjust_y']</finalize>
                 <update output="result"/>
                 <rescue output="result"/>
               </code>
@@ -125,8 +129,8 @@ data.item = result[0]</finalize>
               <parameters>
                 <label>Grip and Place</label>
                 <arguments>
-                  <x>!data.adjusted['x'].round(0)</x>
-                  <y>!data.adjusted['y'].round(0)</y>
+                  <x>!data.item['x']</x>
+                  <y>!data.item['y']</y>
                   <place_x>!data.place[0]</place_x>
                   <place_y>!data.place[1]</place_y>
                 </arguments>
@@ -164,13 +168,13 @@ data.item = result[0]</finalize>
     <endpoints type="none"/>
   </transformation>
   <attributes>
-    <info>UR-VUE 2020 Solution NN</info>
+    <info>UR-VUE 2020 Solution Baseline</info>
     <modeltype>CPEE</modeltype>
     <theme>preset</theme>
     <resource>ur51</resource>
     <creator>Christine Ashcreek</creator>
     <author>Christine Ashcreek</author>
     <design_stage>development</design_stage>
-    <design_dir>Templates.dir</design_dir>
+    <design_dir>Templates.dir/Archive.dir/</design_dir>
   </attributes>
 </testset>

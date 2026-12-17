@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <testset xmlns="http://cpee.org/ns/properties/2.0">
   <executionhandler>ruby</executionhandler>
   <dataelements>
@@ -24,7 +23,7 @@
     <author>Christine Ashcreek</author>
     <model_uuid>5b08fb27-26dd-4d18-8cc1-7907e79af97c</model_uuid>
     <model_version/>
-    <design_dir>Templates.dir</design_dir>
+    <design_dir>Templates.dir/Archive.dir/</design_dir>
     <design_stage>development</design_stage>
   </attributes>
   <description>

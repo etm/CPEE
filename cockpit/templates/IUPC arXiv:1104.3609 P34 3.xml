@@ -14,7 +14,7 @@
     <x/>
   </dataelements>
   <subscriptions xmlns="http://riddl.org/ns/common-patterns/notifications-producer/2.0">
-    <subscription xmlns="http://riddl.org/ns/common-patterns/notifications-producer/2.0" id="_sync" url="http://localhost:9399/1/events">
+    <subscription id="_sync" url="http://localhost:9399/1/events">
       <topic id="activity">
         <vote>syncing_before</vote>
         <vote>syncing_after</vote>

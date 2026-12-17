@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <testset xmlns="http://cpee.org/ns/properties/2.0">
   <executionhandler>ruby</executionhandler>
   <dataelements>
@@ -6,15 +5,9 @@
   </dataelements>
   <endpoints>
     <start_url>https://{cpee.org}/flow/start/url/</start_url>
-    <user>https-post://cpee.org/services/timeout-user.php</user>
-    <auto>https-post://cpee.org/services/timeout-auto.php</auto>
-    <subprocess>https-post://{cpee.org}/flow/start/url/</subprocess>
-    <timeout>https-post://cpee.org/services/timeout.php</timeout>
-    <send>https-post://cpee.org/ing/correlators/message/send/</send>
-    <receive>https-get://cpee.org/ing/correlators/message/receive/</receive>
   </endpoints>
   <attributes>
-    <info>Track Test Local</info>
+    <info>Track Test</info>
     <modeltype>CPEE</modeltype>
     <theme>default</theme>
     <customer>pilotfabrik</customer>
@@ -22,12 +15,12 @@
     <creator>Christine Ashcreek</creator>
     <author>Christine Ashcreek</author>
     <design_stage>development</design_stage>
-    <design_dir>Templates.dir</design_dir>
+    <design_dir>Templates.dir/Archive.dir/</design_dir>
   </attributes>
   <description>
     <description xmlns="http://cpee.org/ns/description/1.0">
       <loop eid="e1" mode="pre_test" condition="true">
-        <parallel eid="e2" wait="-1">
+        <parallel eid="e2" wait="-1" cancel="last">
           <loop eid="e3" mode="pre_test" condition="data.i &lt; 4">
             <_probability>
               <_probability_min/>
@@ -41,41 +34,48 @@
                   <method>:post</method>
                   <arguments>
                     <behavior>wait_running</behavior>
-                    <url>http://localhost/flow/templates/instantiate.local/Take_Sub.xml</url>
+                    <url>https://cpee.org/flow/templates/instantiate/Take_Sub.xml</url>
                     <init>
-                      <time>4</time>
+                      <time>5</time>
                     </init>
                     <endpoints/>
-                    <stream/>
+                    <customization/>
                   </arguments>
-                  <stream>
-                    <sensors/>
-                    <aggregators/>
-                    <costs/>
-                  </stream>
-                  <report>
-                    <url/>
-                  </report>
                 </parameters>
                 <annotations>
                   <_timing>
-                    <_timing_wait/>
-                    <_timing_threshold/>
-                    <_timing_min/>
-                    <_timing_max/>
+                    <_timing_weight/>
                     <_timing_avg/>
+                    <_context_data_analysis>
+                      <probes/>
+                      <ips/>
+                    </_context_data_analysis>
+                    <report>
+                      <url/>
+                    </report>
+                    <explanations/>
                   </_timing>
                   <_notes>
                     <_notes_general/>
                   </_notes>
                 </annotations>
-                <documentation/>
+                <documentation>
+                  <input/>
+                  <output/>
+                  <implementation>
+                    <description/>
+                  </implementation>
+                </documentation>
               </call>
             </parallel_branch>
-            <manipulate id="a4" label="">data.i += 1</manipulate>
+            <manipulate id="a4" label="">
+              <code>data.i += 1</code>
+            </manipulate>
           </loop>
         </parallel>
-        <manipulate id="a3" label="">data.i = 0</manipulate>
+        <manipulate id="a3" label="">
+          <code>data.i = 0</code>
+        </manipulate>
         <_probability>
           <_probability_min/>
           <_probability_max/>

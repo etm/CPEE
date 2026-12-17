@@ -6,17 +6,17 @@
     <end>1741703309.6717181</end>
     <start>1741703308.456953</start>
   </dataelements>
+  <documents/>
   <endpoints>
     <timeout>https://cpee.org/services/timeout.php</timeout>
     <subprocess>https://{cpee.org}/flow/start/url/</subprocess>
-    <orgmodel>http://localhost/data/ideas_phase1/zt.xml</orgmodel>
   </endpoints>
   <attributes>
+    <info>Wait</info>
     <guarded>none</guarded>
     <modeltype>CPEE</modeltype>
     <theme>extended</theme>
     <guarded_id/>
-    <info>Wait</info>
     <creator>Christine Ashcreek</creator>
     <author>Christine Ashcreek</author>
     <model_uuid>c92d0c0b-8bbd-40dd-baad-01c5616dfceb</model_uuid>
@@ -24,18 +24,22 @@
     <design_dir>Templates.dir</design_dir>
     <design_stage>development</design_stage>
   </attributes>
-  <description>
-    <description xmlns="http://cpee.org/ns/description/1.0">
-      <manipulate id="a2" label="Measure Start">data.start = Time.now.to_f</manipulate>
+  <dslx>
+    <description xmlns="http://cpee.org/ns/description/1.0" change="Task a1 had its &quot;arguments&quot;, &quot;code&quot;, &quot;annotations&quot; and &quot;color&quot; changed.">
+      <manipulate id="a2" label="Measure Start">
+        <code>data.start = Time.now.to_f</code>
+      </manipulate>
       <call id="a1" endpoint="timeout">
         <parameters>
           <label>Wait</label>
+          <color/>
           <method>:post</method>
           <arguments>
-            <timeout>1</timeout>
+            <timeout type="S">5</timeout>
           </arguments>
         </parameters>
         <code>
+          <signal>false</signal>
           <prepare/>
           <finalize output="result">data.end = Time.now.to_f</finalize>
           <update output="result"/>
@@ -43,6 +47,10 @@
         </code>
         <annotations>
           <_generic/>
+          <_logging_behavior>
+            <_exclude>false</_exclude>
+            <_include>false</_include>
+          </_logging_behavior>
           <_timing>
             <_timing_weight/>
             <_timing_avg/>
@@ -73,56 +81,23 @@
           </code>
         </documentation>
       </call>
-      <call id="a3" endpoint="orgmodel">
-        <parameters>
-          <label>Names</label>
-          <method>:get</method>
-          <arguments/>
-        </parameters>
-        <code>
-          <prepare/>
-          <finalize output="result">result.register_namespace 'o', 'http://cpee.org/ns/organisation/1.0'
-data.teams = result.find("/o:organisation/o:subjects/o:subject[o:relation/@role='Product Manager']/@id").to_a</finalize>
-          <update output="result"/>
-          <rescue output="result"/>
-        </code>
+      <manipulate id="a3" label="Names">
+        <code>data.teams = ["a","b"]</code>
         <annotations>
-          <_generic/>
-          <_timing>
-            <_timing_weight/>
-            <_timing_avg/>
-            <explanations/>
-          </_timing>
-          <_shifting>
-            <_shifting_type>Duration</_shifting_type>
-          </_shifting>
+          <_logging_behavior>
+            <_exclude>false</_exclude>
+          </_logging_behavior>
           <_context_data_analysis>
             <probes/>
-            <ips/>
           </_context_data_analysis>
-          <report>
-            <url/>
-          </report>
-          <_notes>
-            <_notes_general/>
-          </_notes>
         </annotations>
-        <documentation>
-          <input/>
-          <output/>
-          <implementation>
-            <description/>
-          </implementation>
-          <code>
-            <description/>
-          </code>
-        </documentation>
-      </call>
+      </manipulate>
     </description>
-  </description>
+  </dslx>
   <transformation>
     <description type="copy"/>
     <dataelements type="none"/>
     <endpoints type="none"/>
+    <dslx type="copy" extension="xml"/>
   </transformation>
 </testset>
