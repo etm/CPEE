@@ -1,8 +1,8 @@
 # CPEE component default ports
 
 Default listening port for each `cpee*` service, as configured in its
-daemon script (`server/<name>`, or overridden by a `.conf` file.
-Sorted numerically.
+daemon script (`server/<name>`), or overridden by a `.conf` file.
+Sorted in vaguely useful order.
 
 | Port | Component | Notes |
 |------|-----------|-------|

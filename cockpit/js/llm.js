@@ -100,6 +100,10 @@ function call_llm_service_intent(input, llm, llms, dslx, messages, documents, in
           call_form.append("documents", new Blob([JSON.stringify(documents)], { type: "application/json" }));
         } else if (name === 'messages') {
           call_form.append("messages", new Blob([messages], { type: "text/plain" }));
+        } else if (name === 'store') {
+          call_form.append("store", new Blob([$.path_join($('body').attr('current-document-store'),save.attributes_raw.uuid)], { type: "text/plain" }));
+        } else if (name === 'instance') {
+          call_form.append("instance", new Blob([$('body').attr('current-instance')], { type: "text/plain" }));
         }
       });
 

@@ -34,7 +34,7 @@
     </element>
     <element name="arguments" rngui:header="Arguments">
       <zeroOrMore rngui:label="Create Argument Pair">
-        <element rngui:label="Name" rngui:labeltype="xml" rngui:displaytype="compact">
+        <element rngui:label="Name" rngui:labeltype="xml" rngui:length="15em" rngui:displaytype="compact">
           <anyName/>
           <optional>
             <attribute name="type" rngui:label="Type" rngui:length="1.3em" rngui:default="S" rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> call > parameters > arguments > *[mimetype]')" rngui:oninit="self.relaxngui_visible('C','> call > parameters > arguments > *[mimetype]')">
