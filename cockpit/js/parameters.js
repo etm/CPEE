@@ -136,6 +136,14 @@ function do_parameters_save_document_exec(name,filename,filetype,content,type='r
   return surl;
 }
 
+function resolve_document_reference(val) { //{{{
+  // !documents.name -> url of the document from the knowledge tab, everything else unchanged
+  let m = val.match(/^!documents\.(\w+)$/);
+  if (!m) { return val; }
+  let docs = save['documents'] ? save['documents'].save_object() : {};
+  return docs[m[1]];
+} //}}}
+
 function do_parameters_get_document_exec(name,lines=0) {
   let surl = $.path_join($('body').attr('current-document-store'),save.attributes_raw.uuid,name);
 
