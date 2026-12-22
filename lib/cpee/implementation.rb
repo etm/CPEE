@@ -213,6 +213,9 @@ module CPEE
         on resource '\d+' do |r|
           run CPEE::Info, opts if get
           run CPEE::DeleteInstance, opts if delete
+          on resource 'eval' do # not listed in CPEE::Info
+            run CPEE::Eval, opts if post 'expression'
+          end
         end
       end
 
@@ -463,6 +466,63 @@ module CPEE
           </info>
         END
         i.to_s
+      end
+    end
+  end #}}}
+
+  class Eval < Riddl::Implementation #{{{
+    # read only evaluation of an expression in the context of an instance (as a task sees it),
+    # by the eval service of the instance's executionhandler (url_code in its backend/opts.json)
+    TIMEOUT = 1
+
+    def response
+      opts = @a[0]
+      id = @r[0].to_i
+      unless CPEE::Persistence::exists?(id,opts)
+        @status = 404
+        return
+      end
+      hw = CPEE::Persistence::extract_item(id,opts,'executionhandler')
+      url = (JSON::load_file(Object.const_get('CPEE::ExecutionHandler::' + hw.capitalize)::BACKEND_OPTS)['url_code'] rescue nil)
+      if url.nil? || url.empty?
+        @status = 501
+        return Riddl::Parameter::Complex.new('error','text/plain',"executionhandler #{hw} has no url_code")
+      end
+
+      code = @p[0].value.sub(/\A\s*!/,'')
+      dataelements = CPEE::Persistence::extract_list(id,opts,'dataelements').to_h.transform_values { |v| CPEE::ValueHelper::parse(v) }
+      endpoints = CPEE::Persistence::extract_list(id,opts,'endpoints').to_h.transform_values { |v| CPEE::ValueHelper::parse(v) }
+      attributes = CPEE::Persistence::extract_list(id,opts,'attributes').to_h
+      instance_url = File.join(opts[:url].to_s,id.to_s,'/')
+      additional = {
+        :attributes => attributes,
+        :documents => CPEE::Persistence::extract_list(id,opts,'documents').to_h,
+        :cpee => {
+          'base' => File.join(opts[:url].to_s,'/'),
+          'instance' => id,
+          'instance_url' => instance_url,
+          'instance_url_encoded' => Riddl::Protocols::Utils::escape(instance_url),
+          'instance_uuid' => attributes['uuid']
+        }
+      }
+
+      # client timeout with headroom, so that the service's own timeout error arrives
+      status, ret, _ = Riddl::Client.new(url,nil,:timeout => TIMEOUT.to_f + 0.5).request 'put' => [
+        Riddl::Parameter::Simple.new('code',code),
+        Riddl::Parameter::Complex.new('dataelements','application/json',JSON::generate(dataelements)),
+        Riddl::Parameter::Complex.new('endpoints','application/json',JSON::generate(endpoints)),
+        Riddl::Parameter::Complex.new('additional','application/json',JSON::generate(additional)),
+        Riddl::Parameter::Simple.new('timeout',TIMEOUT.to_f)
+      ]
+      if status >= 200 && status < 300
+        Riddl::Parameter::Complex.new('result','application/json',ret[0].value.read)
+      elsif status == 0
+        @status = 504
+        Riddl::Parameter::Complex.new('error','text/plain',"eval service #{url} unreachable or slower than #{TIMEOUT}s")
+      else
+        @status = 400
+        text = ret.find { |e| e.name == 'signal_text' }&.value
+        Riddl::Parameter::Complex.new('error','text/plain',text.nil? || text.empty? ? "evaluation failed (#{status})" : text)
       end
     end
   end #}}}

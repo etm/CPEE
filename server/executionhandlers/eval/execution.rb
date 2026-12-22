@@ -23,7 +23,7 @@ module CPEE
       self::BACKEND_INSTANCE = 'instance.rb'
       self::DSL_TO_DSLX_XSL  = File.expand_path(File.join(__dir__,'dsl_to_dslx.xsl'))
       self::BACKEND_RUN      = File.expand_path(File.join(__dir__,'backend','run.rb'))
-      self::BACKEND_OPTS     = File.expand_path(File.join(__dir__,'backend','opts.yaml'))
+      self::BACKEND_OPTS     = File.expand_path(File.join(__dir__,'backend','opts.json'))
       self::BACKEND_TEMPLATE = File.expand_path(File.join(__dir__,'backend','instance.template'))
 
       def self::dslx_to_dsl(dslx,ep) # transpile
@@ -45,7 +45,7 @@ module CPEE
         positions.map! do |k, v|
           [ k, v, CPEE::Persistence::extract_item(id,opts,File.join('positions',k,'@passthrough')) ]
         end
-        iopts = YAML::load_file(self::BACKEND_OPTS)
+        iopts = JSON::load_file(self::BACKEND_OPTS).transform_keys(&:to_sym)
         iopts[:instance_id] = id
         iopts[:host] = opts[:host]
         iopts[:url] = opts[:url]
@@ -64,7 +64,7 @@ module CPEE
         iopts[:documents] = documents
 
         File.open(File.join(opts[:instances],id.to_s,File.basename(self::BACKEND_OPTS)),'w') do |f|
-          YAML::dump(iopts,f)
+          f.write JSON::pretty_generate(iopts)
         end
         template = ERB.new(File.read(self::BACKEND_TEMPLATE), trim_mode: '-')
         res = template.result_with_hash(dsl: dsl, dataelements: dataelements, endpoints: endpoints, positions: positions)

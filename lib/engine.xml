@@ -47,6 +47,12 @@
       <xi:include href="engine/executionhandler-list.rng"/>
     </parameter>
   </message>
+  <message name="expression">
+    <parameter name="expression" type="string"/>
+  </message>
+  <message name="eval-result">
+    <parameter name="result" mimetype="application/json"/>
+  </message>
 
   <resource>
     <doc:documentation>b</doc:documentation>
@@ -61,6 +67,9 @@
     <resource relative="\d+">
       <get in="*" out="instance-info"/>
       <delete in="*"/>
+      <resource relative="eval">
+        <post in="expression" out="eval-result"/>
+      </resource>
     </resource>
   </resource>
 </description>

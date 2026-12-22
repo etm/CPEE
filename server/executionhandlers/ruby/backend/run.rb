@@ -1,6 +1,6 @@
 require 'cpee/constants'
-require 'yaml'
-opts = YAML::load_file(File.join(__dir__,'opts.yaml'))
+require 'json'
+opts = JSON::load_file(File.join(__dir__,'opts.json')).transform_keys(&:to_sym)
 opts[:pidf] = __FILE__ + '.pid'
 opts[:pid] = Process.pid
 

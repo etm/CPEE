@@ -1,0 +1,9 @@
+{
+  "host": "localhost",
+  "url": "http://localhost:9298/",
+  "redis_db": 1,
+  "executionhandlers": "../../executionhandlers/",
+  "executionhandler": "ruby",
+  "url_result_transformation": "http://localhost:9302/structurize",
+  "url_code": "http://localhost:9302/exec"
+}

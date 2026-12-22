@@ -1,5 +1,5 @@
 * run is copied into every instance.
-* opts.yaml is written on each start.
+* opts.json is written on each start.
 * instance.rb is written on each start.
 
 ## What can you do to make it more robust?

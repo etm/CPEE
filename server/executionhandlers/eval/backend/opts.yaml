@@ -1,5 +1,0 @@
-:host: localhost
-:url: http://localhost:9298/
-:redis_db: 1
-:executionhandlers: ../../executionhandlers/
-:executionhandler: eval
