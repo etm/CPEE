@@ -1,6 +1,11 @@
+<?xml version="1.0"?>
 <testset xmlns="http://cpee.org/ns/properties/2.0">
   <executionhandler>ruby</executionhandler>
   <dataelements/>
+  <documents>
+    <model>https://cpee.org/dstore/cc886a3a-28ce-425f-989b-a15fcf4d58f5/model</model>
+    <form>https://cpee.org/dstore/cc886a3a-28ce-425f-989b-a15fcf4d58f5/form</form>
+  </documents>
   <endpoints>
     <worklist>https-post://{cpee.org}/worklist/server/</worklist>
   </endpoints>
@@ -14,14 +19,15 @@
     <design_stage>development</design_stage>
     <design_dir>Templates.dir</design_dir>
   </attributes>
-  <description>
-    <description xmlns="http://cpee.org/ns/description/1.0">
+  <dslx>
+    <description xmlns="http://cpee.org/ns/description/1.0" change="Task a1 had its &quot;arguments&quot; changed.">
       <call id="a1" endpoint="worklist">
         <parameters>
           <label>OK OR NOT OK</label>
+          <color/>
           <arguments>
-            <orgmodel>https://cpee.org/~demo/orgviz/organisation_informatik.xml</orgmodel>
-            <form>https://cpee.org/~demo/form/form-f.html</form>
+            <orgmodel>!documents.model</orgmodel>
+            <form>!documents.form</form>
             <role>Assistant</role>
             <priority>42</priority>
             <handling>single</handling>
@@ -33,6 +39,7 @@
           </arguments>
         </parameters>
         <code>
+          <signal>false</signal>
           <prepare/>
           <finalize output="result">data.bla = result</finalize>
           <update output="result"/>
@@ -40,6 +47,10 @@
         </code>
         <annotations>
           <_generic/>
+          <_logging_behavior>
+            <_exclude>false</_exclude>
+            <_include>false</_include>
+          </_logging_behavior>
           <_timing>
             <_timing_weight/>
             <_timing_avg/>
@@ -71,10 +82,11 @@
         </documentation>
       </call>
     </description>
-  </description>
+  </dslx>
   <transformation>
     <description type="copy"/>
     <dataelements type="none"/>
     <endpoints type="none"/>
+    <dslx type="copy" extension="xml"/>
   </transformation>
 </testset>
