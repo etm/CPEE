@@ -136,6 +136,21 @@ function do_parameters_save_document_exec(name,filename,filetype,content,type='r
   return surl;
 }
 
+function do_parameters_delete_document(entry,remove) { //{{{
+  let store = $('body').attr('current-document-store');
+  let name = entry.find('input.relaxngui_cell').first().get_val();
+  if (!store || !name) { return; }
+  let surl = $.path_join(store,save.attributes_raw.uuid,name);
+  let dlg = cockpit_dialogue('document-delete', entry.siblings('[data-type=del]'));
+  dlg.find('span.name').text(name);
+  dlg.find('button').off('click.documentdelete').on('click.documentdelete', function(){
+    uidash_dialogue_close(dlg);
+    $.ajax({ type: "DELETE", url: surl });
+    remove();
+  });
+  return false;
+} //}}}
+
 function resolve_document_reference(val) { //{{{
   // !documents.name -> url of the document from the knowledge tab, everything else unchanged
   let m = val.match(/^!documents\.(\w+)$/);

@@ -68,7 +68,7 @@
 
   </head>
 
-  <body data-base-port="9298" data-base-engine="engine/" data-base-themes="themes" data-singlerule-endpoint="https://power.bpm.cit.tum.de/compextract/singlerule" is="x-ui-">
+  <body data-base-port="9298" data-base-engine="engine/" data-base-themes="themes" is="x-ui-">
      <div id='disclaimer' class='hidden'>
        <h1>Disclaimer</h1>
 
@@ -121,7 +121,6 @@
     <div class='hidden' id='relaxngworker'></div>
 
     <div class='menu' id='templates'></div>
-    <div class='menu' id='modeltypes'></div>
 
     <template id="label">
       <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" style="position: absolute; top: 0; left: 0;" class="displaylabel">
@@ -170,7 +169,7 @@
                 <form id='fuckchrome'>
                   <input type='file' name='testsetfile' id='testsetfile'/>
                 </form>
-                <button title='a template includes various settings, subscriptions or a (partial) model' name="loadtestset">load template</button><button title='a testset includes various settings, subscriptions or a model' name="loadtestsetfile">load testset</button>
+                <button title='a template includes various settings, subscriptions or a (partial) model' name="loadtestset">load<br>template</button><button title='a testset includes various settings, subscriptions or a model' name="loadtestsetfile">load<br>testset</button>
               </div>
               <div>
                 <input type='file' name='modelfile' id='modelfile'/>
@@ -184,8 +183,8 @@
                 <button title='the SVG contains the graphical repesentation of the CPEE tree as you see it on the screen' name="savesvgfile">save svg<br>graph</button>
               </div>
               <div>
-                <a id="savebpmnfile" href="" download=""></a>
-                <button title='the BPMN includes a graphical representation that can be loaded in Signavio and Camundal' name="savebpmnfile">save BPMN</button>
+                <a id="savemodelfile" href="" download=""></a>
+                <button title='the model in the format of the current model type (e.g. CPEE, BPMN, Mermaid)' name="savemodelfile">save model</button>
               </div>
             </div><div class='section' id='modifiers'>
               <template id="item">
@@ -234,13 +233,12 @@
 
     <ui-tabbed class="hidden off" id='parameters'>
       <ui-tabbar>
-        <ui-tab class="switch"                                               >                      </ui-tab>
-        <ui-tab class=""         data-tab="dataelements" id="tabdataelements"> Data Objects         </ui-tab>
-        <ui-tab class="inactive" data-tab="documents"    id="tabdocuments"   > Knowledge            </ui-tab>
-        <ui-tab class="inactive" data-tab="endpoints"    id="tabendpoints"   > Endpoints            </ui-tab>
-        <ui-tab class="inactive" data-tab="attributes"   id="tabattributes"  > Attributes           </ui-tab>
-        <!--ui-tab class="inactive" data-tab="aggregations" id="tabaggregations"> Window Aggregations  </ui-tab-->
-        <ui-behind                                                          ></ui-behind>
+        <ui-tab class="switch"                                               ></ui-tab>
+        <ui-tab class=""         data-tab="dataelements" id="tabdataelements">Data Objects</ui-tab>
+        <ui-tab class="inactive" data-tab="documents"    id="tabdocuments"   >Knowledge</ui-tab>
+        <ui-tab class="inactive" data-tab="endpoints"    id="tabendpoints"   >Endpoints</ui-tab>
+        <ui-tab class="inactive" data-tab="attributes"   id="tabattributes"  >Attributes</ui-tab>
+        <ui-behind                                                           ></ui-behind>
       </ui-tabbar>
       <ui-content>
         <ui-area data-belongs-to-tab="dataelements" id="areadataelements">
@@ -259,10 +257,6 @@
           <button title='add entry'><span>New</span></button>
           <div id="dat_attributes"></div>
         </ui-area>
-        <!--ui-area data-belongs-to-tab="aggregations" id="areaaggregations" class="inactive">
-          <button title='add entry'><span>New</span></button>
-          <div id="dat_aggregations"></div>
-        </ui-area-->
       </ui-content>
     </ui-tabbed>
 
@@ -278,12 +272,12 @@
       </ui-tabbar>
       <ui-content>
         <ui-area data-belongs-to-tab="details" id='graphcolumn' oncontextmenu='return false'>
-          <div id="modelling">
+          <ui-part id='modelling'>
             <div id='graphgrid'>
               <div class="resource-label" style="display: none"></div>
-              <svg  xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:x="http://www.w3.org/1999/xlink" id='graphcanvas' class='graphcolumn' width='1' height='1'></svg>
-            </div >
-          </div>
+              <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:x="http://www.w3.org/1999/xlink" id='graphcanvas' class='graphcolumn' width='1' height='1'></svg>
+            </div>
+          </ui-part>
         </ui-area>
         <ui-resizehandle data-belongs-to-tab="details" title="drag to resize"></ui-resizehandle>
         <ui-area data-belongs-to-tab="details" id="detailcolumn">
@@ -354,15 +348,15 @@
     <ui-dialogue class="no-instance" data-positions="top-left" data-background="important">
       <p>This ain't no CPEE instance.</p>
     </ui-dialogue>
+    <ui-dialogue class="document-delete">
+      <p>Are you sure you want to delete<br><span class="name"></span>?</p>
+      <button>delete</button>
+    </ui-dialogue>
     <ui-dialogue class="instance-info">
       <p>Instance info to identify your instance<br>is necessary.</p>
       <p><input type="text" name="info" required pattern=".*\S.*" placeholder="Instance info"/></p>
       <button>create</button>
     </ui-dialogue>
-    <ui-dialogue class="save-failed" data-background="important">
-      <p>File was moved or deleted. Save testset to disk.</p>
-    </ui-dialogue>
-
     <ui-dialogue class="history-load">
       <p>Are you sure you want to promote this version<br>to be the current version?</p>
       <button>promote</button>

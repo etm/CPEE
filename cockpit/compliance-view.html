@@ -54,6 +54,7 @@
     <script type="text/javascript" src="/js_libs/wfadaptor_extended_columns.js"></script>
     <script type="text/javascript" src="js/edit.js"></script>
     <script type="text/javascript" src="js/modifiers.js"></script>
+    <script type="text/javascript" src="js/history.js"></script>
     <script type="text/javascript" src="themes/base.js"></script>
     <link rel="stylesheet" href="css/ui.css" type="text/css"/>
     <link rel="stylesheet" href="css/history.css" type="text/css"/>
@@ -288,12 +289,25 @@
           <ui-tabbar>
             <ui-tab class="switch"                                             ></ui-tab>
             <ui-tab class=""         data-tab="nodedetails" id="tabnodedetails">Details</ui-tab>
+            <ui-tab class="inactive" data-tab="history"     id="tabhistory"    >History</ui-tab>
             <ui-behind                                                         ></ui-behind>
           </ui-tabbar>
           <ui-content>
             <ui-area data-belongs-to-tab="nodedetails" id="areanodedetails">
               <div id="dat_details" class='x-ui-layout'></div>
               <div class="details_text">Select a modelling element to show details.</div>
+            </ui-area>
+            <ui-area data-belongs-to-tab="history" id="areahistory" class="inactive">
+              <table id="dat_history" class="x-ui-layout unavailable"></table>
+              <template id="history_row">
+                <tr>
+                  <td class='fixed'></td>
+                  <td class='long'></td>
+                  <td class='fixed'><button title='load this version into the instance'>load</button></td>
+                </tr>
+              </template>
+              <div id="history_empty" class="history_text">No history yet.</div>
+              <div id="history_unavailable" class="history_text">No history service available.</div>
             </ui-area>
           </ui-content>
         </ui-area>
@@ -376,13 +390,18 @@
     <ui-dialogue class="no-instance" data-positions="top-left" data-background="important">
       <p>This ain't no CPEE instance.</p>
     </ui-dialogue>
+    <ui-dialogue class="document-delete">
+      <p>Are you sure you want to delete<br><span class="name"></span>?</p>
+      <button>delete</button>
+    </ui-dialogue>
     <ui-dialogue class="instance-info">
       <p>Instance info to identify your instance<br>is necessary.</p>
       <p><input type="text" name="info" required pattern=".*\S.*" placeholder="Instance info"/></p>
       <button>create</button>
     </ui-dialogue>
-    <ui-dialogue class="save-failed" data-background="important">
-      <p>File was moved or deleted. Save testset to disk.</p>
+    <ui-dialogue class="history-load">
+      <p>Are you sure you want to promote this version<br>to be the current version?</p>
+      <button>promote</button>
     </ui-dialogue>
 
   </body>
