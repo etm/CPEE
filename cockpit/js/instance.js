@@ -839,6 +839,7 @@ function monitor_graph_change(force) { //{{{
     success: function(dslx){
       save['dslx'] = $(dslx.documentElement).serializePrettyXML();
       if (force || !save['graph'] || (save['graph'] && save['graph'].serializePrettyXML() != $(dslx.documentElement).serializePrettyXML())) {
+        save['graph'] = $X(save['dslx']); // else a later change back to our own last edit looks like no change
         $.ajax({
           type: "GET",
           url: url + "/properties/attributes/theme/",
