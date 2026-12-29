@@ -96,6 +96,8 @@ function call_llm_service_intent(input, llm, llms, dslx, messages, documents, in
       (intent.required_input || []).forEach(function(name){
         if (name === 'model') {
           call_form.append("dslx", new Blob([dslx], { type: "text/xml" }));
+        } else if (name === 'endpoints') {
+          call_form.append("endpoints", new Blob([JSON.stringify(save['endpoints'] ? save['endpoints'].save_object() : {})], { type: "application/json" }));
         } else if (name === 'documents') {
           call_form.append("documents", new Blob([JSON.stringify(documents)], { type: "application/json" }));
         } else if (name === 'messages') {
@@ -399,7 +401,7 @@ function create(prompt,llms,generation,mode) {
             if (gen == "dataflow") {
               ui.querying(llms,llm_msg('dataflow')); //{{{
               send_expositions(interaction,[[{ 'type': 'Dataflow', 'lifecycle': 'start', 'artefact': 'Message', 'llm': myllm }, 'Select endpoints and calculate dataflow']]);
-              call_llm_service_dataflow($X(data.output_cpee).serializePrettyXML(),input,myllm).done((data,dtokens) => {
+              call_llm_service_dataflow($X(data.output_cpee).serializePrettyXML(),piped,myllm).done((data,dtokens) => {
                 tokens = add_tokens(tokens,dtokens);
                 let url = $('body').attr('current-instance');
                 $.ajax({

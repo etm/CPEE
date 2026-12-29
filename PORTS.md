@@ -25,6 +25,7 @@ Sorted in vaguely useful order.
 | 9326 | cpee-light | |
 | 9330 | cpee-log-error-console | |
 | 9339 | cpee-digital-twin-containers | |
+| 9345 | cpee-auth | |
 | 9350 | cpee-mqtt-op | |
 | 9351 | cpee-testing-framework | |
 | 9352 | cpee-logging-experiments | shared by all four experiment scripts (azure.rb, elasticsearch.rb, non_tamp.rb, xes_xml.rb) |
